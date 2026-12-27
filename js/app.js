@@ -2,26 +2,14 @@
 (function () {
   "use strict";
 
-  /* ---------- 虚拟卷库索引（仅用于搜索演示，正式接入时由数据层提供） ---------- */
-  var PAPERS = [
-    { year: 2026, name: "新课标Ⅰ卷" }, { year: 2026, name: "新课标Ⅱ卷" },
-    { year: 2025, name: "新课标Ⅰ卷" }, { year: 2025, name: "新课标Ⅱ卷" }, { year: 2025, name: "北京卷" },
-    { year: 2024, name: "新课标Ⅰ卷" }, { year: 2024, name: "新课标Ⅱ卷" }, { year: 2024, name: "北京卷" },
-    { year: 2024, name: "上海卷" }, { year: 2024, name: "全国甲卷" },
-    { year: 2023, name: "新课标Ⅰ卷" }, { year: 2023, name: "新课标Ⅱ卷" }, { year: 2023, name: "北京卷" },
-    { year: 2023, name: "天津卷" }, { year: 2023, name: "上海卷" }, { year: 2023, name: "全国甲卷" },
-    { year: 2022, name: "新高考Ⅰ卷" }, { year: 2022, name: "新高考Ⅱ卷" }, { year: 2022, name: "北京卷" },
-    { year: 2022, name: "天津卷" }, { year: 2022, name: "上海卷" }, { year: 2022, name: "浙江卷" },
-    { year: 2022, name: "全国甲卷" }, { year: 2022, name: "全国乙卷" }
-  ];
-  var PROVINCE_OF = {
-    "新课标Ⅰ卷": "山东/广东/湖南/湖北/河北/江苏/福建/浙江/江西/安徽/河南",
-    "新课标Ⅱ卷": "辽宁/重庆/海南/云南/吉林/黑龙江/山西/贵州/广西/甘肃/新疆",
-    "北京卷": "北京", "天津卷": "天津", "上海卷": "上海",
-    "全国甲卷": "四川/云南/贵州/西藏/广西", "全国乙卷": "河南/陕西/江西/甘肃",
-    "新高考Ⅰ卷": "山东/广东/湖南/湖北/河北/江苏/福建", "新高考Ⅱ卷": "辽宁/重庆/海南",
-    "浙江卷": "浙江"
-  };
+  /* ---------- 卷库索引（来自真题数据，供全站搜索） ---------- */
+  var PAPERS = (window.TIKU_INDEX || []).map(function (x) {
+    return { id: x.id, year: x.year, name: x.label, provinces: x.provinces || [] };
+  });
+  var PROVINCE_OF = {};
+  PAPERS.forEach(function (p) {
+    if (!PROVINCE_OF[p.name]) PROVINCE_OF[p.name] = p.provinces.join("/");
+  });
 
   /* ---------- 全局搜索 ---------- */
   var input = document.getElementById("searchInput");
@@ -32,9 +20,9 @@
     q = q.trim().toLowerCase();
     if (!q) return [];
     return PAPERS.filter(function (p) {
-      var hay = (p.year + " " + p.name + " " + (PROVINCE_OF[p.name] || "")).toLowerCase();
+      var hay = (p.year + " " + p.name + " " + p.provinces.join(" ")).toLowerCase();
       return hay.indexOf(q) > -1;
-    }).slice(0, 6);
+    }).slice(0, 8);
   }
 
   function render(items) {
@@ -43,8 +31,7 @@
     } else {
       panel.innerHTML = items.map(function (p, i) {
         return '<a href="#" data-i="' + i + '"><span class="sp-year">' + p.year +
-          '</span><span>' + p.name + '</span><span class="dd-note">' +
-          (PROVINCE_OF[p.name] || "").split("/")[0] + '</span></a>';
+          '</span><span>' + p.name + '</span><span class="dd-note">查看真题 →</span></a>';
       }).join("");
     }
     panel.classList.add("open");
@@ -67,7 +54,7 @@
     if (!a) return;
     e.preventDefault();
     var p = match(input.value)[+a.dataset.i];
-    if (p) input.value = p.year + " · " + p.name;
+    if (p) location.href = "tiku.html?paper=" + encodeURIComponent(p.id);
     panel.classList.remove("open");
   });
   document.addEventListener("click", function (e) {
@@ -76,19 +63,25 @@
 
   /* ---------- 左侧动态循环滚动 ---------- */
   var list = document.getElementById("feedList");
-  list.innerHTML += list.innerHTML; // 复制一份实现无缝循环
-  list.classList.add("animate");
+  if (list) {
+    list.innerHTML += list.innerHTML; // 复制一份实现无缝循环
+    list.classList.add("animate");
+  }
 
   /* ---------- 移动端菜单 ---------- */
   var toggle = document.getElementById("menuToggle");
   var menu = document.getElementById("menu");
-  toggle.addEventListener("click", function () { menu.classList.toggle("open"); });
+  if (toggle && menu) toggle.addEventListener("click", function () { menu.classList.toggle("open"); });
 
   /* ---------- 登录浮层 ---------- */
   var mask = document.getElementById("loginModal");
-  document.getElementById("loginBtn").addEventListener("click", function () { mask.hidden = false; });
-  document.getElementById("loginClose").addEventListener("click", function () { mask.hidden = true; });
-  mask.addEventListener("click", function (e) { if (e.target === mask) mask.hidden = true; });
+  var loginBtn = document.getElementById("loginBtn");
+  var loginClose = document.getElementById("loginClose");
+  if (mask && loginBtn && loginClose) {
+    loginBtn.addEventListener("click", function () { mask.hidden = false; });
+    loginClose.addEventListener("click", function () { mask.hidden = true; });
+    mask.addEventListener("click", function (e) { if (e.target === mask) mask.hidden = true; });
+  }
   /* ---------- 门主文章：复制链接 ---------- */
   var toast = document.getElementById("toast");
   var toastTimer = null;

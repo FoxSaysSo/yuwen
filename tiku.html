@@ -104,7 +104,9 @@ a{color:inherit;text-decoration:none}
     <div class="filters">
       <select id="fLabel"><option value="">全部卷别</option></select>
       <select id="fYear"><option value="">全部年份</option></select>
+      <select id="fProv"><option value="">全部省份</option></select>
     </div>
+    <p id="filterHint" style="display:none;font-size:13px;color:var(--blue-deep);margin:-8px 0 14px"></p>
     <div class="grid" id="grid"></div>
   </div>
 
@@ -112,6 +114,7 @@ a{color:inherit;text-decoration:none}
   <div id="paperView"></div>
 </div>
 
+<script src="js/tiku-index.js"></script>
 <script src="js/tiku-data.js"></script>
 <script>
 var P = window.TIKU_PAPERS || [];
@@ -123,20 +126,27 @@ var imgTag = function(s){ // 把文本中的图片路径转成 <img>
 
 $('count').textContent = '共 ' + P.length + ' 套 · ' + P.reduce(function(a,p){return a+p.nq},0) + ' 题';
 
-// 筛选项
-var labels = [], years = [];
+// 筛选项（卷别按统一写法归类，省份来自索引）
+var IDX = {}; (window.TIKU_INDEX||[]).forEach(function(x){ IDX[x.id]=x });
+var norm = function(l){return String(l||'').replace(/II/g,'Ⅱ').replace(/I(?!I|V)/g,'Ⅰ')};
+var provOf = function(p){ return (IDX[p.id]||{}).provinces || [] };
+var labels = [], years = [], provs = [];
 P.forEach(function(p){
-  if(p.label && labels.indexOf(p.label)<0) labels.push(p.label);
+  var l = norm(p.label);
+  if(l && labels.indexOf(l)<0) labels.push(l);
   if(p.year && years.indexOf(p.year)<0) years.push(p.year);
+  provOf(p).forEach(function(v){ if(provs.indexOf(v)<0) provs.push(v) });
 });
 labels.sort().forEach(function(l){$('fLabel').insertAdjacentHTML('beforeend','<option>'+esc(l)+'</option>')});
 years.sort(function(a,b){return b-a}).forEach(function(y){$('fYear').insertAdjacentHTML('beforeend','<option>'+y+'</option>')});
+provs.sort().forEach(function(v){$('fProv').insertAdjacentHTML('beforeend','<option>'+esc(v)+'</option>')});
 
 function renderList(){
-  var fl=$('fLabel').value, fy=$('fYear').value, html='';
+  var fl=$('fLabel').value, fy=$('fYear').value, fp=$('fProv').value, html='';
   P.forEach(function(p,i){
-    if(fl && p.label!==fl) return;
+    if(fl && norm(p.label)!==fl) return;
     if(fy && String(p.year)!==fy) return;
+    if(fp && provOf(p).indexOf(fp)<0) return;
     html += '<a class="paper" onclick="openPaper('+i+')">'
       + '<span class="nq">'+p.nq+' 题</span>'
       + '<h3>'+esc(p.full_name)+'</h3>'
@@ -148,7 +158,29 @@ function renderList(){
 }
 $('fLabel').onchange = renderList;
 $('fYear').onchange = renderList;
-renderList();
+$('fProv').onchange = renderList;
+
+// 来自首页菜单 / 搜索的参数：by=year|province, year=, province=, label=, paper=
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var by = qs.get('by') || '';
+  if(qs.get('year')) $('fYear').value = qs.get('year');
+  if(qs.get('province')) $('fProv').value = qs.get('province');
+  if(qs.get('label')) $('fLabel').value = norm(qs.get('label'));
+  renderList();
+  var hints = {year:'已按年份筛选，可换年份或叠加省份', province:'已按省份筛选，可换省份或叠加年份'};
+  var focusId = {year:'fYear', province:'fProv'};
+  if(hints[by] || qs.get('year') || qs.get('province')){
+    $('filterHint').textContent = hints[by] || '已按条件筛选，可自行调整';
+    $('filterHint').style.display = 'block';
+    if(focusId[by]) $(focusId[by]).focus();
+  }
+  var pid = qs.get('paper');
+  if(pid){
+    var i = P.findIndex(function(p){return p.id===pid});
+    if(i>-1) openPaper(i);
+  }
+})();
 
 var showAll = false;
 function openPaper(i){
