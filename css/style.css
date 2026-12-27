@@ -64,6 +64,10 @@ ul{list-style:none}
 }
 .dropdown a{display:flex;justify-content:space-between;gap:12px;padding:10px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--fox-deep)}
 .dropdown a:hover{background:var(--blue-soft);color:var(--blue-deep)}
+.dd-cols{display:flex;gap:4px;min-width:320px}
+.dd-col{flex:1;min-width:130px}
+.dd-head{font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--ink-3);padding:7px 13px 4px}
+.dropdown.dd-cols a{padding:8px 13px}
 .dd-note{color:var(--ink-3);font-size:11.5px;font-weight:400}
 
 .search{position:relative;flex:1;max-width:320px;margin-left:auto}
