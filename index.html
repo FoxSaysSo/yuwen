@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狐门语文真题库 · 狐言不乱语</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========== 顶部菜单：全站目录 ========== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="assets/logo.png" alt="狐门语文真题库">
+      <span class="brand-name">狐门语文真题库</span>
+    </a>
+
+    <nav class="menu" id="menu">
+      <div class="menu-item has-drop">
+        <a href="#" class="menu-link">题库</a>
+        <div class="dropdown">
+          <a href="#">按年份 <span class="dd-note">倒序 · 可搜索</span></a>
+          <a href="#">按省份 <span class="dd-note">可搜索</span></a>
+        </div>
+      </div>
+      <a class="menu-link" href="huodong.html">门主活动</a>
+      <a class="menu-link" href="wenzhang.html">门主文章</a>
+      <a class="menu-link" href="fuli.html">入门福利</a>
+      <a class="menu-link" href="#">联系门主</a>
+    </nav>
+
+    <div class="search" id="search">
+      <input type="text" id="searchInput" placeholder="搜索年份 / 省份，如 2026、北京" autocomplete="off">
+      <span class="search-icon" aria-hidden="true"></span>
+      <div class="search-panel" id="searchPanel"></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="login-btn" id="loginBtn">登录 / 注册</button>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== 主体 ========== -->
+<div class="layout">
+
+  <!-- 左侧：学友动态 -->
+  <aside class="feed">
+    <div class="feed-head">
+      <span class="feed-title">学友动态</span>
+    </div>
+    <div class="feed-viewport">
+      <ul class="feed-list" id="feedList">
+        <li><b>晚风轻拾</b> 完成了《2025 · 新课标Ⅰ卷》</li>
+        <li><b>拾贝的猫</b> 累计完成 12 套，进入前 100</li>
+        <li><b>北岸青柠</b> 获得福利：作文精批 1 次</li>
+        <li><b>雾岛听风</b> 完成了《2024 · 北京卷》</li>
+        <li><b>书页里的狐</b> 连续打卡 21 天</li>
+        <li><b>一苇渡江</b> 完成了《2026 · 新课标Ⅱ卷》</li>
+        <li><b>半盏清茶</b> 获得福利：模考诊断 XXX</li>
+        <li><b>南山拾秋</b> 完成了《2023 · 天津卷》</li>
+        <li><b>柠檬不酸</b> 累计完成 8 套，排名上升 40 位</li>
+        <li><b>云边小卖部</b> 完成了《2024 · 上海卷》</li>
+        <li><b>纸飞机航线</b> 获得福利：公开课旁听券 XXX</li>
+        <li><b>橘座本座</b> 完成了《2022 · 浙江卷》</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- 右侧：主体四块 -->
+  <main class="main">
+
+    <!-- 1 题库数据展示（最上醒目） -->
+    <section class="hero-band">
+      <div class="hero-copy">
+        <h1>真题题库 <span class="hero-badge">2008 — 2026</span></h1>
+        <p>全国卷 · 地方卷全收录，按高考纸版节奏整卷模考，交卷即出采分点分析。</p>
+        <a class="btn-solid" href="tiku.html" style="display:inline-block">进入题库</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>27</b><span>套真题</span></div>
+        <div class="stat"><b>600+</b><span>道题目</span></div>
+        <div class="stat"><b>19</b><span>省市覆盖</span></div>
+        <div class="stat"><b>150</b><span>分钟纸版模考</span></div>
+      </div>
+    </section>
+
+    <!-- 2 入门福利 banner（左右滚动） -->
+    <section class="banner">
+      <div class="banner-head">
+        <h2>入门福利</h2>
+        <a class="banner-more" href="fuli.html">查看全部 →</a>
+      </div>
+          <div class="carousel" id="carFuli">
+      <div class="slides">
+        <a class="slide s-fox" href="fuli.html">
+          <span class="wcard-tag ">新人专享</span>
+          <h3>注册送模考报告</h3>
+          <p>新用户首份整卷分析免费解锁</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+        <a class="slide s-blue" href="fuli.html">
+          <span class="wcard-tag wtag-blue">新人专享</span>
+          <h3>作文精批体验券</h3>
+          <p>提交一篇考场作文，门主逐句点评</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+        <a class="slide s-fox" href="fuli.html">
+          <span class="wcard-tag ">新人专享</span>
+          <h3>7 天全站通行</h3>
+          <p>注册后 7 天内全部真题卷开放</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+        <a class="slide s-blue" href="fuli.html">
+          <span class="wcard-tag wtag-blue">福利 XXX</span>
+          <h3>更多权益待公布</h3>
+          <p>随版本更新陆续放出</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+      </div>
+      <button class="car-btn car-prev" aria-label="上一个">‹</button>
+      <button class="car-btn car-next" aria-label="下一个">›</button>
+      <div class="car-dots"></div>
+    </div>
+    </section>
+
+    <!-- 3 超值活动 banner（左右滚动） -->
+    <section class="banner">
+      <div class="banner-head">
+        <h2>超值活动</h2>
+        <a class="banner-more" href="huodong.html">查看全部 →</a>
+      </div>
+          <div class="carousel" id="carHuodong">
+      <div class="slides">
+        <a class="slide s-fox" href="huodong.html">
+          <span class="wcard-tag ">报名中</span>
+          <h3>直播模拟考</h3>
+          <p>门主坐镇直播间，按高考纸版节奏整卷限时作答</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+        <a class="slide s-blue" href="huodong.html">
+          <span class="wcard-tag wtag-blue">报名中</span>
+          <h3>门主公开课</h3>
+          <p>每月一场主题公开课：真题拆解与答题策略</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+        <a class="slide s-fox" href="huodong.html">
+          <span class="wcard-tag ">限时</span>
+          <h3>限时福利诊断</h3>
+          <p>20 分钟摸底，生成个人薄弱考点清单</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+        <a class="slide s-blue" href="huodong.html">
+          <span class="wcard-tag wtag-blue">免费</span>
+          <h3>免费作文讲评</h3>
+          <p>提交考场作文，按高考评分标准逐句点评</p>
+          <span class="slide-more">了解详情 →</span>
+        </a>
+      </div>
+      <button class="car-btn car-prev" aria-label="上一个">‹</button>
+      <button class="car-btn car-next" aria-label="下一个">›</button>
+      <div class="car-dots"></div>
+    </div>
+    </section>
+
+    <!-- 4 门主文章（logo 背景入口） -->
+    <section class="banner">
+      <div class="banner-head">
+        <h2>门主文章</h2>
+        <a class="banner-more" href="wenzhang.html">查看全部 →</a>
+      </div>
+      <a class="article-entry" href="wenzhang.html">
+        <img class="entry-logo" src="assets/logo.png" alt="">
+        <div class="entry-copy">
+          <h3>全平台@狐言不乱语</h3>
+          <p class="entry-desc">真题讲评 · 备考方法 · 学习笔记</p>
+        </div>
+      </a>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span>狐门语文真题库 · 狐言不乱语</span>
+  <span>© 2026 狐言不乱语 · 数据仅供学习交流</span>
+</footer>
+
+<!-- 登录浮层（占位） -->
+<div class="modal-mask" id="loginModal" hidden>
+  <div class="modal">
+    <button class="modal-close" id="loginClose">×</button>
+    <h3>登录 / 注册</h3>
+    <p class="modal-note">账号体系将与后台同步上线，届时支持做题记录云端存档与跨设备续做。</p>
+    <label>手机号 / 邮箱<input type="text" placeholder="仅作界面演示"></label>
+    <label>密码<input type="password" placeholder="••••••••"></label>
+    <button class="btn-solid">进入题库（演示）</button>
+  </div>
+</div>
+
+<!-- 复制成功提示 -->
+<div class="toast" id="toast">链接已复制，去粘贴吧</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
