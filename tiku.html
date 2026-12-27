@@ -6,7 +6,7 @@
 <title>真题题库 · 狐门语文真题库</title>
 <style>
 :root{
-  --fox:#d97a2b;--fox-deep:#8a4520;--blue:#5b7f9d;--blue-deep:#28506e;
+  --fox:#d97a2b;--fox-deep:#8a4520;--fox-ink:#8a4520;--fox-mute:#e0a06c;--blue:#5b7f9d;--blue-deep:#28506e;
   --ink:#2c2620;--ink-2:#6d655a;--line:#e6ddd0;
   --bg:#faf6ef;--card:#ffffff;
 }
@@ -39,7 +39,7 @@ a{color:inherit;text-decoration:none}
   transition:.18s;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
 .paper:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(51,46,38,.10);border-color:#d8c9b4}
 .paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
-  background:var(--grad-blue,linear-gradient(180deg,var(--blue),var(--blue-deep)))}
+  background:linear-gradient(180deg,var(--fox-mute),var(--fox))}
 .paper:nth-child(even)::before{background:linear-gradient(180deg,var(--fox),var(--fox-deep))}
 .paper h3{font-size:15.5px;font-weight:800;line-height:1.4}
 .paper .meta{font-size:12.5px;color:var(--ink-2)}
@@ -48,8 +48,8 @@ a{color:inherit;text-decoration:none}
 
 /* 试卷详情 */
 #paperView{display:none}
-.pv-head{background:linear-gradient(90deg,#e1ecf1,#b2cedc);border-radius:18px;padding:24px 26px;margin-bottom:20px;position:relative;overflow:hidden}
-.pv-head h2{font-size:21px;font-weight:900;letter-spacing:1px;color:var(--blue-deep)}
+.pv-head{background:linear-gradient(90deg,#f9e2cf,#e9b88e);border-radius:18px;padding:24px 26px;margin-bottom:20px;position:relative;overflow:hidden}
+.pv-head h2{font-size:21px;font-weight:900;letter-spacing:1px;color:var(--fox-ink)}
 .pv-head .pv-meta{font-size:13px;color:var(--ink-2);margin-top:6px}
 .pv-tools{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
 .pv-tools button{border:1px solid var(--blue);background:#fff;color:var(--blue-deep);border-radius:999px;

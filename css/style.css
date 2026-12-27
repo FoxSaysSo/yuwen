@@ -1,7 +1,7 @@
 /* ===== 设计基调：淡米白 × 莫兰迪橘蓝 · 非衬线 · 对比鲜明 ===== */
 :root{
   --grad-orange:linear-gradient(90deg,#f7e6d7 0%,#efc0a0 100%);
-  --grad-blue:linear-gradient(90deg,#e1ecf1 0%,#b2cedc 100%);
+  --grad-blue:linear-gradient(90deg,#f9ddc6 0%,#e8b184 100%);
   --bg:#faf7f1;          /* 淡米白 */
   --card:#ffffff;
   --ink:#332e26;         /* 主文字：暖黑 */
@@ -211,14 +211,14 @@ ul{list-style:none}
   font-size:12px;font-weight:700;letter-spacing:.5px;
   color:#8a4520;background:rgba(255,255,255,.55);
 }
-.s-blue .wcard-tag{color:var(--blue-deep)}
+.s-blue .wcard-tag{color:var(--fox-ink)}
 .slide h3{font-size:24px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
 .slide p{font-size:14px;color:var(--ink-2);max-width:560px}
 .slide-more{
   display:inline-block;margin-top:16px;
   font-size:13.5px;font-weight:800;color:var(--fox-deep);letter-spacing:1px;
 }
-#carFuli .slide .slide-more{color:var(--blue-deep)}
+#carFuli .slide .slide-more{color:var(--fox-ink)}
 .slide:hover .slide-more{text-decoration:underline}
 .car-btn{
   position:absolute;top:50%;transform:translateY(-50%);z-index:2;
@@ -243,10 +243,10 @@ ul{list-style:none}
 .car-dot.on{width:24px;background:var(--fox)}
 #carHuodong .car-dot.on{background:var(--fox)}
 /* 蓝版banner文字用深蓝 */
-#carFuli .slide h3{color:var(--blue-deep)}
-#carFuli .slide .wcard-tag{color:var(--blue-deep);background:rgba(255,255,255,.55)}
+#carFuli .slide h3{color:var(--fox-ink)}
+#carFuli .slide .wcard-tag{color:var(--fox-ink);background:rgba(255,255,255,.55)}
 #carFuli .slide p{color:#4c6377}
-#carFuli .slide .slide-more{color:var(--blue-deep)}
+#carFuli .slide .slide-more{color:var(--fox-ink)}
 
 /* 4 门主文章入口 */
 .article-entry{
