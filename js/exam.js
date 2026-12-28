@@ -118,7 +118,7 @@
     } else {
       var big = q.score >= 40 ? ' zuowen' : '';
       var cap = q.score >= 40 ? 1000 : Math.max(60, (q.score||4) * 45);  // 按真实答题卡空间估容：简答约45字/分，作文1000字格
-      sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'">'
+      sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'" data-capacity="'+cap+'">'
         + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+' 题</span>'
         + '<span class="ab-score">'+esc(q.score)+' 分</span>'
         + '<span class="ab-cap" data-cap="'+esc(q.key)+'">容量约 '+cap+' 字</span>'
@@ -169,8 +169,8 @@
     box.addEventListener('click',  function(){ setActive(key); });
   });
   function capOf(key){
-    var ta = document.querySelector('.ans-box[data-key="'+key+'"] textarea');
-    return ta ? +ta.getAttribute('maxlength') || 0 : 0;
+    var box = document.querySelector('.ans-box[data-key="'+key+'"]');
+    return box ? +box.dataset.capacity || 0 : 0;
   }
   function updateCount(key){
     var c = document.querySelector('[data-count="'+key+'"]');
@@ -178,7 +178,9 @@
     var n = (state.ans[key]||'').replace(/\s/g,'').length;
     var cap = capOf(key);
     c.textContent = cap ? (n+' / '+cap+' 字') : (n+' 字');
-    c.classList.toggle('over', cap>0 && n>=cap);
+    var over = cap ? n - cap : 0;
+    c.classList.toggle('warn', over > 0 && over <= 20);
+    c.classList.toggle('danger', over > 20);
   }
   function setActive(key){
     activeKey = key;
@@ -256,6 +258,8 @@
   function applyReady(){
     var started = state.started || state.submitted || qs.get('demo')==='report';
     $('#sheetBody').classList.toggle('locked', !started);
+    document.querySelectorAll('.ans-box textarea').forEach(function(t){ t.readOnly = !started; });
+    document.querySelectorAll('.bubble').forEach(function(b){ b.disabled = !started; });
     var tip = document.querySelector('.ready-tip');
     if(started){ if(tip) tip.remove(); }
     else if(!tip){

@@ -201,10 +201,11 @@ details.ref .ref-body{font-size:12.5px;color:var(--ink-2);line-height:1.9;paddin
 }
 
 /* 就绪态：答题卡锁定 */
-.sheet-body.locked{opacity:.72;pointer-events:none;filter:grayscale(.15)}
+.sheet-body.locked{opacity:.8;filter:saturate(.6)}
 .ready-tip{
   margin:0 0 12px;padding:8px 12px;border:1px dashed #d8b98f;border-radius:8px;
   background:#fdf3df;font-size:12.5px;color:#8a6a3a;line-height:1.7;text-align:center;
 }
 
-.ab-count.over{color:#c0392b;font-weight:800}
+.ab-count.warn{color:var(--fox-deep);font-weight:700}
+.ab-count.danger{color:#c0392b;font-weight:900}
