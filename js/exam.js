@@ -65,7 +65,10 @@
   /* 材料逐行渲染：⟪⟫→下划线；材料N标签加粗；出处行居右；注释/诗词特殊排版 */
   var U1 = '\u27EA', U2 = '\u27EB';
   function escLine(line, isPoem){
-    var s = esc(line).replace(new RegExp(U1,'g'), '<u>').replace(new RegExp(U2,'g'), '</u>');
+    var s = esc(line)
+      .replace(new RegExp(U1+'w','g'), '<u class="wavy">')
+      .replace(new RegExp(U1,'g'), '<u>')
+      .replace(new RegExp(U2,'g'), '</u>');
     if(/^\s*[（(](摘编自|选自|节选自|摘自|根据|原载|来源|编自|取材于)/.test(line)) return '<span class="pmat-src">'+s+'</span>';
     if(/^\s*(\[注\]|【注】|注[：:]|注\s)/.test(line)) return '<span class="pmat-note">'+s+'</span>';
     if(/^\s*材料[一二三四五][：:]/.test(line)){
