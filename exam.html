@@ -6,7 +6,7 @@
 <title>整卷模考 · 狐门语文真题库</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="css/style.css?v=9">
-<link rel="stylesheet" href="css/exam.css?v=3">
+<link rel="stylesheet" href="css/exam.css?v=4">
 </head>
 <body>
 
@@ -22,7 +22,8 @@
       <button class="et-hide" id="btnHide" title="隐藏计时器（不打断计时）">隐藏</button>
     </div>
     <button class="et-ghost" id="btnExit">退出</button>
-    <button class="btn-submit" id="btnSubmit">交卷</button>
+    <button class="btn-submit" id="btnStart">开始答卷</button>
+    <button class="btn-submit" id="btnSubmit" hidden>交卷</button>
   </div>
 </header>
 <button class="timer-peek" id="timerPeek" title="显示计时器">⏱</button>
@@ -34,7 +35,7 @@
       <b>答题卡</b>
       <span class="fake-fields">姓名 ________　准考证号 ________</span>
     </div>
-    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-body locked" id="sheetBody"></div>
   </aside>
 </div>
 
@@ -52,6 +53,6 @@
 </div>
 
 <script src="js/tiku-data.js"></script>
-<script src="js/exam.js?v=5"></script>
+<script src="js/exam.js?v=6"></script>
 </body>
 </html>

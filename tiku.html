@@ -185,6 +185,11 @@ $('fProv').onchange = renderList;
 var showAll = false;
 function openPaper(i){
   var p = P[i];
+  // 直接进入仿真做题界面（就绪态，点击“开始答卷”后才开始计时）
+  location.href = 'exam.html?id=' + encodeURIComponent(p.id);
+  return;
+  /* jshint unused:false */
+  var _legacy = (function(){
   var h = '<div class="pv-head"><h2>'+esc(norm(p.full_name))+'</h2>'
     + '<div class="pv-meta">'+esc(p.title||'')+' · '+(p.duration||150)+'分钟 · 满分 '+(p.total_score||150)+' · 共 '+p.nq+' 题</div></div>'
     + '<div class="pv-tools"><button class="back" onclick="backList()">← 返回列表</button>'
@@ -230,7 +235,9 @@ function openPaper(i){
   $('listView').style.display='none';
   $('paperView').style.display='block';
   window.scrollTo(0,0);
+  })();
 }
+
 function backList(){
   $('paperView').style.display='none';
   $('listView').style.display='block';

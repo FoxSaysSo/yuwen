@@ -39,7 +39,7 @@
   });
 
   /* ---------- 状态 ---------- */
-  var state = { ans:{}, times:{}, remain:DURATION, submitted:false };
+  var state = { ans:{}, times:{}, remain:DURATION, submitted:false, started:false };
   var restored = false;
   try{
     var saved = JSON.parse(localStorage.getItem(STORE_KEY)||'null');
@@ -47,6 +47,7 @@
       state.ans = saved.ans||{}; state.times = saved.times||{};
       state.remain = (typeof saved.remain==='number') ? saved.remain : DURATION;
       if(saved.submitted){ state.submitted = true; window.__showReport = true; }
+      if(saved.started){ state.started = true; }
       else restored = Object.keys(state.ans).length>0 || Object.keys(state.times).length>0;
     }
   }catch(e){}
@@ -56,7 +57,7 @@
 
   function persist(){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify({
-      ans:state.ans, times:state.times, remain:state.remain, submitted:state.submitted, savedAt:Date.now()
+      ans:state.ans, times:state.times, remain:state.remain, submitted:state.submitted, started:state.started, savedAt:Date.now()
     })); }catch(e){}
   }
 
@@ -213,7 +214,7 @@
   setInterval(function(){
     var now = Date.now();
     var dt = (now-last)/1000; last = now;
-    if(state.submitted) return;
+    if(state.submitted || !state.started) return;
     state.remain = Math.max(0, state.remain - dt);
     if(activeKey) state.times[activeKey] = (state.times[activeKey]||0) + dt;
     // 界面刷新
@@ -234,6 +235,26 @@
       return !a || !String(a).trim();
     }).length;
   };
+  function applyReady(){
+    var started = state.started || state.submitted || qs.get('demo')==='report';
+    $('#sheetBody').classList.toggle('locked', !started);
+    var tip = document.querySelector('.ready-tip');
+    if(started){ if(tip) tip.remove(); }
+    else if(!tip){
+      $('.sheet-head').insertAdjacentHTML('afterend',
+        '<div class="ready-tip">这是就绪状态，可以先浏览整卷。<br>点击右上角「开始答卷」，计时开始后才可作答。</div>');
+    }
+    $('#btnStart').hidden = started;
+    $('#btnSubmit').hidden = !started || state.submitted;
+    $('#btnExit').textContent = started ? '退出' : '返回题库';
+  }
+  $('#btnStart').addEventListener('click', function(){
+    state.started = true; persist(); applyReady();
+    last = Date.now();
+    var first = document.querySelector('.ans-box textarea') || document.querySelector('.bubble');
+    if(first) first.focus && first.focus();
+  });
+  applyReady();
   $('#btnSubmit').addEventListener('click', function(){
     var n = unanswered();
     $('#confirmNote').textContent = n>0
@@ -246,7 +267,7 @@
   $('#btnExit').addEventListener('click', function(){ location.href='tiku.html'; });
 
   function doSubmit(auto){
-    if(state.submitted) return;
+    if(state.submitted || !state.started) return;
     state.submitted = true;
     $('#confirmMask').hidden = true;
     persist();
