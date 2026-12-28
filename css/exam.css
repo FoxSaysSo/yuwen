@@ -37,15 +37,15 @@ body{background:#f7f3e9}
 .btn-submit:hover{background:var(--blue);box-shadow:0 4px 12px rgba(77,132,168,.3)}
 
 .exam-wrap{
-  max-width:1280px;margin:0 auto;padding:22px;
-  display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;
+  max-width:1760px;margin:0 auto;padding:18px 22px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;
   align-items:start;
 }
 /* 左：试卷卷面 */
 .paper-sheet{
   background:#fdfbf6;border:1px solid #e8e1d0;border-radius:6px;
   box-shadow:0 2px 10px rgba(51,46,38,.07);
-  padding:44px 46px 60px;
+  padding:40px 48px 56px;
   font-family:"Noto Serif SC","Songti SC",SimSun,serif;
   color:#26221c;
 }
