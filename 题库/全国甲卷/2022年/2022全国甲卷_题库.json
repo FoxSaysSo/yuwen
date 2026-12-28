@@ -341,12 +341,12 @@
      "group_id": "s2g2",
      "genre": "诗歌",
      "lead": "阅读下面两首宋诗，完成下面小题。",
-     "material_title": null,
-     "material_author": null,
+     "material_title": "画眉鸟",
+     "material_author": "欧阳修",
      "materials": [
       {
        "label": "画眉鸟",
-       "text": "欧阳修\n百啭千声随意移，山花红紫树高低。\n始知锁向金笼听，不及林间自在啼。"
+       "text": "百啭千声随意移，山花红紫树高低。\n始知锁向金笼听，不及林间自在啼。"
       },
       {
        "label": "画眉禽",
