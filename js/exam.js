@@ -86,6 +86,37 @@
     return '<div class="pmaterial'+(isPoem?' pmat-ispoem':'')+'">'+(label?'<span class="mlabel">'+esc(label)+'</span>':'')+inner+'</div>';
   }
 
+
+  /* 题干表格渲染：三线表 + 斜线格 */
+  function renderStemTable(tb){
+    if(!tb) return '';
+    var h = '<table class="stem-table">';
+    if(tb.caption){
+      var span = (tb.head ? tb.head.length : (tb.rows[0]||[]).length) || 1;
+      h += '<caption class="st-cap" colspan="0">'+esc(tb.caption)+'</caption>';
+    }
+    if(tb.head){
+      h += '<thead><tr>';
+      tb.head.forEach(function(c){
+        h += c === '__SLASH__' ? '<th class="st-slash"></th>' : '<th>'+esc(c)+'</th>';
+      });
+      h += '</tr></thead>';
+    }
+    if(tb.rows){
+      h += '<tbody>';
+      tb.rows.forEach(function(r){
+        h += '<tr>';
+        r.forEach(function(c){
+          h += c === '__SLASH__' ? '<td class="st-slash"></td>' : '<td>'+esc(c)+'</td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody>';
+    }
+    h += '</table>';
+    return h;
+  }
+
   /* ---------- 渲染左：卷面 ---------- */
   var h = '<div class="paper-head"><h1>'+esc(paper.title)+'</h1>'
     + '<div class="ph-sub">'+esc(M.full_name || paper.full_name || paper.title)+'　·　满分 '
@@ -107,11 +138,11 @@
         h += '<div class="pq" id="pq-'+esc(String(q.qid))+'" data-qid="'+esc(String(q.qid))+'">';
         if(q.sub_questions && q.sub_questions.length){
           q.sub_questions.forEach(function(sq, si){
-            h += '<div class="pq-stem"><b>'+esc(q.qid)+'.'+(si+1)+'</b>　'+esc(sq.stem||'')+'</div>';
+            h += '<div class="pq-stem"><b>'+esc(q.qid)+'.'+(si+1)+'</b>　'+esc(sq.stem||'')+'</div>' + (si===0?renderStemTable(q.table):'');
           });
         } else {
           h += '<div class="pq-stem"><b>'+esc(q.qid)+'.</b>'+esc(q.stem||'')
-            + (q.optional ? '<span class="pq-tag">选做</span>' : '') + '</div>';
+            + (q.optional ? '<span class="pq-tag">选做</span>' : '') + '</div>' + renderStemTable(q.table);
           if(q.options){
             Object.keys(q.options).forEach(function(k){
               h += '<span class="pq-opt opt-row">'+esc(k)+'. '+esc(q.options[k])+'</span>';

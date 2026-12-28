@@ -236,3 +236,21 @@ details.ref .ref-body{font-size:12.5px;color:var(--ink-2);line-height:1.9;paddin
 
 .ab-count.warn{color:var(--fox-deep);font-weight:700}
 .ab-count.danger{color:#c0392b;font-weight:900}
+
+/* ===== 题干表格：三线表 + 斜线格 ===== */
+.stem-table{
+  border-collapse:collapse;margin:10px 0 14px;width:100%;
+  font-size:14.5px;line-height:1.7;
+}
+.stem-table caption.st-cap{
+  font-weight:900;font-size:15.5px;padding:6px 4px;letter-spacing:1px;
+  caption-side:top;text-align:center;
+}
+.stem-table th,.stem-table td{
+  border:1px solid #000;padding:7px 10px;text-align:left;vertical-align:top;
+}
+.stem-table thead th{font-weight:900;text-align:center;background:#f7f3ea}
+.stem-table td:first-child,.stem-table th:first-child{white-space:nowrap;font-weight:700}
+.stem-table td.st-slash,.stem-table th.st-slash{
+  background-image:linear-gradient(to top right,transparent calc(50% - .6px),#000 calc(50% - .6px),#000 calc(50% + .6px),transparent calc(50% + .6px));
+}
