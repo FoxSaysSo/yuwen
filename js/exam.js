@@ -71,7 +71,8 @@
     h += '<div class="psec"><div class="psec-head">'+esc(s.section_name)+'</div>';
     (s.groups||[]).forEach(function(g){
       if(g.lead) h += '<div class="pgroup-lead">'+esc(g.lead)+'</div>';
-      if(g.material_title) h += '<div class="pmaterial"><b>'+esc(g.material_title)+'</b>'+(g.material_author?'（'+esc(g.material_author)+'）':'')+'</div>';
+      if(g.material_title) h += '<div class="pmat-title">'+esc(g.material_title)+'</div>';
+      if(g.material_author) h += '<div class="pmat-author">'+esc(g.material_author)+'</div>';
       (g.materials||[]).forEach(function(m){
         h += '<div class="pmaterial">'+(m.label?'<span class="mlabel">'+esc(m.label)+'</span>':'')+esc(m.text)+'</div>';
       });
@@ -117,8 +118,10 @@
       sh += '</div>';
     } else {
       var big = q.score >= 40 ? ' zuowen' : '';
-      var cap = q.score >= 40 ? 1000 : Math.max(60, (q.score||4) * 45);  // 按真实答题卡空间估容：简答约45字/分，作文1000字格
+      var cap = q.score >= 40 ? 1000 : Math.max(60, (q.score||4) * 45);
+      var zuowenTip = q.score >= 40 ? '<div class="zw-tip">作文建议手写后拍照上传以获取机考初评，可一键申请狐门主免费讲评机会</div>' : '';  // 按真实答题卡空间估容：简答约45字/分，作文1000字格
       sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'" data-capacity="'+cap+'">'
+        + zuowenTip
         + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+' 题</span>'
         + '<span class="ab-score">'+esc(q.score)+' 分</span>'
         + '<span class="ab-cap" data-cap="'+esc(q.key)+'">容量约 '+cap+' 字</span>'

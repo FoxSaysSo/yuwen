@@ -64,6 +64,12 @@ body{background:#f7f3e9}
 .pgroup-lead{font-weight:700;font-size:14.5px;margin:18px 0 10px}
 .pmaterial{font-size:14px;line-height:2;text-align:justify;margin-bottom:8px;white-space:pre-line}
 .pmaterial .mlabel{font-weight:700;margin-right:6px}
+.pmat-title{text-align:center;font-weight:900;font-size:15.5px;letter-spacing:2px;margin:14px 0 2px}
+.pmat-author{text-align:center;font-size:13px;color:#6d655a;margin-bottom:10px}
+.zw-tip{
+  margin:8px 0 0;padding:7px 12px;border:1px dashed #d8b98f;border-radius:6px;
+  background:#fdf3df;font-size:12px;color:#8a6a3a;line-height:1.7;
+}
 .pq{margin:16px 0;scroll-margin-top:80px}
 .pq.hit{background:#fbf1e4;outline:1px solid #f0d9c4;border-radius:4px}
 .pq-stem{font-size:14px;line-height:1.95;text-align:justify;white-space:pre-line}
@@ -130,8 +136,16 @@ body{background:#f7f3e9}
   padding:10px 12px;min-height:96px;
   background-color:#fefcf7;
 }
-.ans-box.zuowen textarea{min-height:320px;line-height:32px;
-  background:repeating-linear-gradient(transparent,transparent 31px,#e3e9f3 32px);background-attachment:local}
+.ans-box.zuowen textarea{
+  font-size:19px;line-height:28px;letter-spacing:0;
+  background-color:#fefcf7;
+  background-image:
+    linear-gradient(to right,#d8cdbc 1px,transparent 1px),
+    linear-gradient(to bottom,#d8cdbc 1px,transparent 1px);
+  background-size:28px 28px;background-attachment:local;
+  background-position:4px 0;
+  padding:0 4px;
+}
 .ab-tools{
   display:flex;align-items:center;gap:10px;
   padding:5px 10px;border-top:1px dashed #ddd5c2;background:#faf6ec;
