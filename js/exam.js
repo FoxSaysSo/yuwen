@@ -133,7 +133,6 @@
       (g.materials||[]).forEach(function(m){
         h += renderMatLines(m.text, isPoem, m.label);
       });
-      if(g.reference_translation) h += '<div class="pmaterial" style="color:#6d655a">【参考译文】'+esc(g.reference_translation)+'</div>';
       (g.questions||[]).forEach(function(q){
         h += '<div class="pq" id="pq-'+esc(String(q.qid))+'" data-qid="'+esc(String(q.qid))+'">';
         if(q.sub_questions && q.sub_questions.length){
