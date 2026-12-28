@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整卷模考 · 狐门语文真题库</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/exam.css?v=3">
+</head>
+<body>
+
+<header class="exam-top">
+  <div>
+    <div class="et-title" id="etTitle">整卷模考</div>
+    <div class="et-sub" id="etSub"></div>
+  </div>
+  <div class="et-right">
+    <div class="et-timer" id="etTimer">
+      <span style="font-size:12px;color:var(--ink-3)">剩余</span>
+      <b id="etRemain">150:00</b>
+      <button class="et-hide" id="btnHide" title="隐藏计时器（不打断计时）">隐藏</button>
+    </div>
+    <button class="et-ghost" id="btnExit">退出</button>
+    <button class="btn-submit" id="btnSubmit">交卷</button>
+  </div>
+</header>
+<button class="timer-peek" id="timerPeek" title="显示计时器">⏱</button>
+
+<div class="exam-wrap" id="examArea">
+  <div class="paper-sheet" id="paperSheet"></div>
+  <aside class="sheet-card">
+    <div class="sheet-head">
+      <b>答题卡</b>
+      <span class="fake-fields">姓名 ________　准考证号 ________</span>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </aside>
+</div>
+
+<div class="report-wrap" id="reportArea" hidden></div>
+
+<div class="modal-mask" id="confirmMask" hidden>
+  <div class="modal">
+    <h3>确认交卷？</h3>
+    <p class="modal-note" id="confirmNote"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+      <button class="btn-solid" id="btnGoSubmit" style="background:var(--fox)">确认交卷</button>
+      <button class="btn-solid" id="btnCancelSubmit" style="background:#8a7f6d">继续作答</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/tiku-data.js"></script>
+<script src="js/exam.js?v=5"></script>
+</body>
+</html>

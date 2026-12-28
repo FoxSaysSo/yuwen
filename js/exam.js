@@ -1,0 +1,364 @@
+/* ===== 仿真做题界面：卷面 + 答题卡 + 逐题计时 ===== */
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var esc = function(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+
+  var qs = new URLSearchParams(location.search);
+  var paperId = qs.get('id') || '';
+  var PAPERS = window.TIKU_PAPERS || [];
+  var paper = null;
+  for(var i=0;i<PAPERS.length;i++){ if(PAPERS[i].id===paperId){ paper=PAPERS[i]; break; } }
+  if(!paper){
+    document.body.innerHTML = '<div style="max-width:600px;margin:80px auto;text-align:center;font-family:sans-serif">'
+      + '<h2 style="color:#332e26">未找到这套试卷</h2><p style="color:#8a7f6d">请从<a href="tiku.html" style="color:#d8703c">题库页</a>选择试卷进入。</p></div>';
+    return;
+  }
+
+  var M = paper.meta || {};
+  var DURATION = (M.duration_min || paper.duration || 150) * 60;
+  var STORE_KEY = 'hm_exam_' + paperId;
+
+  /* ---------- 展开题目 ---------- */
+  var Q = [];  // {key,qid,sec,secName,type,stem,options,score,optional,subIdx}
+  (paper.sections||[]).forEach(function(s){
+    (s.groups||[]).forEach(function(g){
+      (g.questions||[]).forEach(function(q){
+        if(q.sub_questions && q.sub_questions.length){
+          q.sub_questions.forEach(function(sq, si){
+            Q.push({key:q.qid+'-'+si, qid:q.qid, subIdx:si, sec:s.section_id, secName:s.section_name,
+                    type:'subjective', stem:sq.stem||'', options:null, score:sq.score||q.score,
+                    optional:q.optional, ref:(sq.answer_items||[]).join('；')||(sq.answer||''), analysis:sq.analysis||''});
+          });
+        } else {
+          Q.push({key:String(q.qid), qid:q.qid, subIdx:-1, sec:s.section_id, secName:s.section_name,
+                  type:q.options?'choice':'subjective', stem:q.stem||'', options:q.options||null,
+                  score:q.score||0, optional:q.optional, ref:q.answer||'', analysis:q.analysis||''});
+        }
+      });
+    });
+  });
+
+  /* ---------- 状态 ---------- */
+  var state = { ans:{}, times:{}, remain:DURATION, submitted:false };
+  var restored = false;
+  try{
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY)||'null');
+    if(saved){
+      state.ans = saved.ans||{}; state.times = saved.times||{};
+      state.remain = (typeof saved.remain==='number') ? saved.remain : DURATION;
+      if(saved.submitted){ state.submitted = true; window.__showReport = true; }
+      else restored = Object.keys(state.ans).length>0 || Object.keys(state.times).length>0;
+    }
+  }catch(e){}
+
+  var activeKey = Q.length ? Q[0].key : null;
+  function fmt(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return m+':'+(s<10?'0':'')+s; }
+
+  function persist(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({
+      ans:state.ans, times:state.times, remain:state.remain, submitted:state.submitted, savedAt:Date.now()
+    })); }catch(e){}
+  }
+
+  /* ---------- 渲染左：卷面 ---------- */
+  var h = '<div class="paper-head"><h1>'+esc(paper.title)+'</h1>'
+    + '<div class="ph-sub">'+esc(M.full_name || paper.full_name || paper.title)+'　·　满分 '
+    + (paper.meta && paper.meta.total_score || 150)+' 分　·　考试时间 '
+    + (paper.meta && paper.meta.duration_min || 150)+' 分钟</div></div>'
+    + '<div class="paper-note">注意事项：① 答卷前，考生务必将自己的姓名、准考证号填写在答题卡上。② 回答选择题时，选出每小题答案后用鼠标点击答题卡上对应题号的填涂框。③ 回答非选择题时，将答案写在答题卡上各题号对应的答题区域内，写在试卷、草稿纸和答题卡非答题区域均无效。</div>';
+  (paper.sections||[]).forEach(function(s){
+    h += '<div class="psec"><div class="psec-head">'+esc(s.section_name)+'</div>';
+    (s.groups||[]).forEach(function(g){
+      if(g.lead) h += '<div class="pgroup-lead">'+esc(g.lead)+'</div>';
+      if(g.material_title) h += '<div class="pmaterial"><b>'+esc(g.material_title)+'</b>'+(g.material_author?'（'+esc(g.material_author)+'）':'')+'</div>';
+      (g.materials||[]).forEach(function(m){
+        h += '<div class="pmaterial">'+(m.label?'<span class="mlabel">'+esc(m.label)+'</span>':'')+esc(m.text)+'</div>';
+      });
+      if(g.reference_translation) h += '<div class="pmaterial" style="color:#6d655a">【参考译文】'+esc(g.reference_translation)+'</div>';
+      (g.questions||[]).forEach(function(q){
+        h += '<div class="pq" id="pq-'+esc(String(q.qid))+'" data-qid="'+esc(String(q.qid))+'">';
+        if(q.sub_questions && q.sub_questions.length){
+          q.sub_questions.forEach(function(sq, si){
+            h += '<div class="pq-stem"><b>'+esc(q.qid)+'.'+(si+1)+'</b>　'+esc(sq.stem||'')+'</div>';
+          });
+        } else {
+          h += '<div class="pq-stem"><b>'+esc(q.qid)+'.</b>'+esc(q.stem||'')
+            + (q.optional ? '<span class="pq-tag">选做</span>' : '') + '</div>';
+          if(q.options){
+            Object.keys(q.options).forEach(function(k){
+              h += '<span class="pq-opt opt-row">'+esc(k)+'. '+esc(q.options[k])+'</span>';
+            });
+          }
+        }
+        h += '</div>';
+      });
+    });
+    h += '</div>';
+  });
+  $('#paperSheet').innerHTML = h;
+  $('#etTitle').textContent = M.full_name || paper.full_name || paper.title;
+  $('#etSub').textContent = '共 ' + Q.length + ' 个作答点 · 交卷后生成时长与采分点报告';
+
+  /* ---------- 渲染右：答题卡 ---------- */
+  var sh = '';
+  var lastSec = null;
+  Q.forEach(function(q){
+    if(q.sec !== lastSec){
+      sh += '<div class="sheet-sec">'+esc(q.secName)+'</div>';
+      lastSec = q.sec;
+    }
+    if(q.type==='choice'){
+      sh += '<div class="bubble-grid" id="bg-'+esc(q.key)+'">'
+        + '<span class="bubble-q"><span class="bnum">'+esc(q.qid)+'</span></span>';
+      Object.keys(q.options).forEach(function(k){
+        sh += '<button type="button" class="bubble" data-key="'+esc(q.key)+'" data-opt="'+esc(k)+'" title="第'+esc(q.qid)+'题 选 '+esc(k)+'">'+esc(k)+'</button>';
+      });
+      sh += '</div>';
+    } else {
+      var big = q.score >= 40 ? ' zuowen' : '';
+      sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'">'
+        + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+' 题</span>'
+        + '<span class="ab-score">'+esc(q.score)+' 分</span>'
+        + '<span class="ab-time" data-time="'+esc(q.key)+'">0:00</span></div>'
+        + '<textarea placeholder="在此区域作答…" data-key="'+esc(q.key)+'"></textarea>'
+        + '<div class="ab-tools">'
+        + '<label class="file-btn">📷 拍照上传手写答案<input type="file" accept="image/*" data-hw="'+esc(q.key)+'"></label>'
+        + '<span class="hw-note">AI 识别即将上线，上传仅作留存</span>'
+        + '<span class="ab-count" data-count="'+esc(q.key)+'">0 字</span>'
+        + '</div>'
+        + '<div class="hw-thumb" id="hw-'+esc(q.key)+'"><img alt=""><span>已上传手写照片</span></div>'
+        + '</div>';
+    }
+  });
+  $('#sheetBody').innerHTML = sh;
+
+  /* ---------- 交互 ---------- */
+  // 选择题填涂
+  document.querySelectorAll('.bubble').forEach(function(b){
+    b.addEventListener('click', function(){
+      var key = b.dataset.key, opt = b.dataset.opt;
+      var cur = state.ans[key];
+      state.ans[key] = (cur===opt) ? '' : opt;
+      document.querySelectorAll('.bubble[data-key="'+key+'"]').forEach(function(x){
+        x.classList.toggle('on', x.dataset.opt===state.ans[key]);
+      });
+      activeKey = key; persist();
+    });
+  });
+  // 主观题输入 & 计时激活
+  document.querySelectorAll('.ans-box').forEach(function(box){
+    var key = box.dataset.key;
+    var ta = box.querySelector('textarea');
+    ta.value = state.ans[key] || '';
+    updateCount(key);
+    ta.addEventListener('input', function(){
+      state.ans[key] = ta.value; updateCount(key); persist();
+    });
+    box.addEventListener('focusin', function(){ setActive(key); });
+    box.addEventListener('click',  function(){ setActive(key); });
+  });
+  function updateCount(key){
+    var c = document.querySelector('[data-count="'+key+'"]');
+    if(c) c.textContent = (state.ans[key]||'').replace(/\s/g,'').length + ' 字';
+  }
+  function setActive(key){
+    activeKey = key;
+    document.querySelectorAll('.ans-box').forEach(function(x){ x.classList.toggle('active', x.dataset.key===key); });
+    document.querySelectorAll('.pq').forEach(function(x){ x.classList.toggle('hit', String(x.dataset.qid)===String(key).split('-')[0]); });
+  }
+  // 手写照片预览（仅本会话）
+  document.querySelectorAll('input[data-hw]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var f = inp.files && inp.files[0];
+      var box = document.getElementById('hw-'+inp.dataset.hw);
+      if(!f){ return; }
+      box.querySelector('img').src = URL.createObjectURL(f);
+      box.style.display = 'flex';
+    });
+  });
+  // 恢复进度
+  if(restored){
+    document.querySelectorAll('.bubble').forEach(function(b){
+      if(state.ans[b.dataset.key]===b.dataset.opt) b.classList.add('on');
+    });
+    Object.keys(state.ans).forEach(function(k){
+      var box = document.querySelector('.ans-box[data-key="'+k+'"]');
+      if(box){ box.querySelector('textarea').value = state.ans[k]; updateCount(k); }
+    });
+  }
+
+  /* ---------- 计时器（可隐藏，后台不停） ---------- */
+  var timerEl = $('#etTimer'), peek = $('#timerPeek');
+  var hiddenState = false;
+  try{ hiddenState = localStorage.getItem('hm_timer_hidden')==='1'; }catch(e){}
+  function applyHidden(){
+    timerEl.style.display = hiddenState ? 'none' : 'flex';
+    peek.style.display = hiddenState ? 'grid' : 'none';
+  }
+  $('#btnHide').addEventListener('click', function(){ hiddenState=true; applyHidden(); try{localStorage.setItem('hm_timer_hidden','1');}catch(e){} });
+  peek.addEventListener('click', function(){ hiddenState=false; applyHidden(); try{localStorage.setItem('hm_timer_hidden','0');}catch(e){} });
+  applyHidden();
+
+  // 演示模式：直接渲染报告（截图/预览用）
+  if(qs.get('demo')==='report'){
+    Q.slice(0,4).forEach(function(q,i){ if(q.type==='choice') state.ans[q.key]=['C','A','B','C'][i%4]; });
+    Q.forEach(function(q,i){ state.times[q.key]=40+i*17%160; });
+    state.ans[Q[4].key]='测试作答：本文开头交代背景，为后文抒情铺垫。';
+    state.times[Q[4].key]=512; state.remain=DURATION-5400; state.submitted=true;
+    renderReport(false);
+  }
+  if(window.__showReport){ renderReport(false); }
+
+  var last = Date.now();
+  setInterval(function(){
+    var now = Date.now();
+    var dt = (now-last)/1000; last = now;
+    if(state.submitted) return;
+    state.remain = Math.max(0, state.remain - dt);
+    if(activeKey) state.times[activeKey] = (state.times[activeKey]||0) + dt;
+    // 界面刷新
+    $('#etRemain').textContent = fmt(state.remain);
+    timerEl.classList.toggle('warn', state.remain < 15*60);
+    var tEl = document.querySelector('[data-time="'+activeKey+'"]');
+    if(tEl) tEl.textContent = fmt(state.times[activeKey]||0);
+    if(state.remain <= 0){ doSubmit(true); }
+  }, 1000);
+  setInterval(persist, 10000);
+  window.addEventListener('beforeunload', persist);
+  document.addEventListener('visibilitychange', function(){ last = Date.now(); });
+
+  /* ---------- 交卷 ---------- */
+  var unanswered = function(){
+    return Q.filter(function(q){
+      var a = state.ans[q.key];
+      return !a || !String(a).trim();
+    }).length;
+  };
+  $('#btnSubmit').addEventListener('click', function(){
+    var n = unanswered();
+    $('#confirmNote').textContent = n>0
+      ? '还有 '+n+' 个作答点未作答，交卷后将按当前状态生成报告。'
+      : '全部作答点已完成，交卷后生成时长与采分点报告。';
+    $('#confirmMask').hidden = false;
+  });
+  $('#btnCancelSubmit').addEventListener('click', function(){ $('#confirmMask').hidden = true; });
+  $('#btnGoSubmit').addEventListener('click', function(){ doSubmit(false); });
+  $('#btnExit').addEventListener('click', function(){ location.href='tiku.html'; });
+
+  function doSubmit(auto){
+    if(state.submitted) return;
+    state.submitted = true;
+    $('#confirmMask').hidden = true;
+    persist();
+    renderReport(auto);
+  }
+
+  /* ---------- 报告 ---------- */
+  function secStats(){
+    var map = {};
+    Q.forEach(function(q){
+      if(!map[q.sec]) map[q.sec] = {name:q.secName, time:0, score:0, got:0, full:0};
+      map[q.sec].time += state.times[q.key]||0;
+      map[q.sec].score += q.score||0;
+      if(q.type==='choice'){
+        map[q.sec].full += q.score||0;
+        if(String(state.ans[q.key]||'').toUpperCase()===String(q.ref||'').toUpperCase()) map[q.sec].got += q.score||0;
+      }
+    });
+    return map;
+  }
+
+  function renderReport(auto){
+    $('#examArea').hidden = true;
+    $('.exam-top').style.display = 'none';
+    peek.style.display = 'none';
+    var rep = $('#reportArea');
+    rep.hidden = false;
+
+    var stats = secStats();
+    var choiceFull = 0, choiceGot = 0;
+    Q.forEach(function(q){
+      if(q.type==='choice'){
+        choiceFull += q.score||0;
+        if(String(state.ans[q.key]||'').toUpperCase()===String(q.ref||'').toUpperCase()) choiceGot += q.score||0;
+      }
+    });
+    var used = DURATION - state.remain;
+
+    var h2 = '<div class="rep-card"><h2>模考报告 · '+esc(M.full_name || paper.full_name || paper.title)+'</h2>'
+      + '<div class="rep-score"><b>'+choiceGot+'</b><span>/ 客观题满分 '+choiceFull+' 分（主观题待采分点自查）</span></div>'
+      + '<div class="rep-hint">用时 '+fmt(used)+'（限时 '+fmt(DURATION)+'）'
+      + (auto ? '　·　已到时自动交卷' : '') + '<br>'
+      + '客观题已自动判分；主观题与作文请展开每题的「参考答案与解析」逐条自查——采分点自动判分将在数据录入后开放。</div></div>';
+
+    // 模块用时
+    h2 += '<div class="rep-card"><h2>各模块用时分析</h2><div class="rep-bars">';
+    Object.keys(stats).forEach(function(k){
+      var s = stats[k];
+      var suggest = DURATION * (s.score/150);  // 按分值占比的建议用时
+      var pct = Math.min(100, Math.round(s.time/suggest*100));
+      h2 += '<div class="row"><span>'+esc(s.name)+'</span>'
+        + '<span class="rep-bar"><i class="'+(pct>130?'slow':'')+'" style="width:'+pct+'%"></i></span>'
+        + '<span>'+fmt(s.time)+' / 建议 '+fmt(suggest)+'</span></div>';
+    });
+    h2 += '</div><div class="rep-hint" style="margin-top:8px">红色表示用时明显超过按分值估算的建议时长，可结合逐题明细定位耗时题目。</div></div>';
+
+    // 逐题明细
+    h2 += '<div class="rep-card"><h2>逐题明细</h2><table class="rep-table"><tr><th>题号</th><th>用时</th><th>我的作答</th><th>结果</th><th>参考答案与解析</th></tr>';
+    Q.forEach(function(q){
+      var t = state.times[q.key]||0;
+      var a = state.ans[q.key];
+      var ansTxt = q.type==='choice' ? (a?('选 '+a):'—') : ((a&&a.trim())?(esc(a.trim().slice(0,20))+(a.trim().length>20?'…':'')):'—');
+      var res;
+      if(q.type==='choice'){
+        var ok = String(a||'').toUpperCase()===String(q.ref||'').toUpperCase();
+        res = a ? (ok?'<span class="ok">✓ 正确</span>':'<span class="ng">✗ 错误</span>') : '<span class="wait">未作答</span>';
+      } else {
+        res = '<span class="wait">待自查</span>';
+      }
+      var ref = '';
+      if(q.ref || q.analysis){
+        ref = '<details class="ref"><summary>查看参考答案</summary><div class="ref-body">'
+          + (q.ref?'<b>答案：</b>'+esc(q.ref)+'<br>':'') + esc(q.analysis||'') + '</div></details>';
+      }
+      h2 += '<tr><td>'+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+'</td><td>'+fmt(t)+'</td><td>'+ansTxt+'</td><td>'+res+'</td><td>'+ref+'</td></tr>';
+    });
+    h2 += '</table></div>';
+
+    h2 += '<div class="rep-card"><h2>导出与分享</h2>'
+      + '<div class="rep-hint" style="margin-bottom:12px">做题记录包含逐题用时与作答内容，可作为学习档案留存；分享战报卡功能即将上线。</div>'
+      + '<div class="rep-actions">'
+      + '<button class="primary" id="btnExport">导出做题记录（JSON）</button>'
+      + '<button id="btnCopy">复制报告摘要</button>'
+      + '<button id="btnAgain">重新作答本卷</button>'
+      + '<button id="btnBack">返回题库</button>'
+      + '</div></div>';
+    rep.innerHTML = h2;
+
+    $('#btnExport').addEventListener('click', function(){
+      var times = {};
+      Object.keys(state.times).forEach(function(k){ times[k] = Math.round(state.times[k]); });
+      var data = {
+        paper_id: paperId, paper_title: paper.title, submitted_at: new Date().toISOString(),
+        used_seconds: Math.round(used), remain_seconds: Math.round(state.remain),
+        objective_score: choiceGot, objective_full: choiceFull,
+        answers: state.ans, times_seconds: times
+      };
+      var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '模考记录_' + paperId + '_' + Date.now() + '.json';
+      a.click();
+    });
+    $('#btnCopy').addEventListener('click', function(){
+      var txt = '【模考报告】'+(paper.meta && paper.meta.full_name||'')+'\n客观题：'+choiceGot+'/'+choiceFull+' 分\n总用时：'+fmt(used);
+      navigator.clipwriteText ? navigator.clipwriteText(txt) : navigator.clipboard.writeText(txt);
+      this.textContent = '已复制 ✓';
+    });
+    $('#btnAgain').addEventListener('click', function(){
+      try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+      location.reload();
+    });
+    $('#btnBack').addEventListener('click', function(){ location.href='tiku.html'; });
+  }
+})();

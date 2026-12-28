@@ -188,6 +188,7 @@ function openPaper(i){
   var h = '<div class="pv-head"><h2>'+esc(norm(p.full_name))+'</h2>'
     + '<div class="pv-meta">'+esc(p.title||'')+' · '+(p.duration||150)+'分钟 · 满分 '+(p.total_score||150)+' · 共 '+p.nq+' 题</div></div>'
     + '<div class="pv-tools"><button class="back" onclick="backList()">← 返回列表</button>'
+    + '<a class="btn-solid" style="display:inline-block;padding:8px 22px;font-size:13.5px" href="exam.html?id='+p.id+'">开始整卷模考 →</a>'
     + '<button id="btnAll" onclick="toggleAll()">全部显示答案</button></div>';
   p.sections.forEach(function(s){
     h += '<div class="section">'+esc(s.section_name)+'</div>';
