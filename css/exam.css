@@ -47,10 +47,10 @@ body{background:#f7f3e9}
   box-shadow:0 2px 10px rgba(51,46,38,.07);
   padding:40px 48px 56px;
   font-family:"Noto Serif SC","Songti SC",SimSun,serif;
-  color:#26221c;
+  color:#000;
 }
 .paper-head{text-align:center;border-bottom:2px solid #26221c;padding-bottom:18px;margin-bottom:10px}
-.paper-head h1{font-size:22px;font-weight:900;letter-spacing:2px}
+.paper-head h1{font-size:24px;font-weight:900;letter-spacing:2px}
 .paper-head .ph-sub{font-size:13px;color:#6d655a;margin-top:8px;letter-spacing:1px}
 .paper-note{
   font-size:12.5px;color:#6d655a;line-height:1.9;margin:14px 0 26px;
@@ -58,11 +58,23 @@ body{background:#f7f3e9}
 }
 .psec{margin-top:30px}
 .psec-head{
-  font-size:15px;font-weight:900;letter-spacing:1px;
+  font-size:16.5px;font-weight:900;letter-spacing:1px;
   border-left:4px solid var(--fox);padding-left:10px;margin-bottom:14px;
 }
-.pgroup-lead{font-weight:700;font-size:14.5px;margin:18px 0 10px}
-.pmaterial{font-size:14px;line-height:2;text-align:justify;margin-bottom:8px;white-space:pre-line}
+.pgroup-lead{font-weight:700;font-size:15.5px;margin:20px 0 12px}
+.pmaterial{font-size:16px;line-height:2.05;text-align:justify;margin-bottom:16px}
+.pmat-line{display:inline;text-indent:2em}
+.pmaterial > .pmat-line:first-child, .pmaterial > .pmat-src:first-child, .pmaterial > .pmat-label:first-child{display:inline}
+.pmaterial br + .pmat-line{display:inline-block;width:100%;text-indent:2em}
+.pmat-label{display:inline-block;width:100%}
+.pmat-src{display:inline-block;width:100%;text-align:right;text-indent:0;font-size:14.5px}
+.pmat-note{display:inline-block;width:100%;text-indent:0;font-size:14px;
+  font-family:KaiTi,STKaiti,"楷体",serif;text-align:left}
+.pmat-ptitle{display:inline-block;width:100%;text-align:center;font-weight:900;text-indent:0;
+  font-family:KaiTi,STKaiti,"楷体",serif;font-size:17px}
+.pmat-poem{display:inline-block;width:100%;text-align:center;text-indent:0;
+  font-family:KaiTi,STKaiti,"楷体",serif;font-size:16.5px}
+.pmat-ispoem .pmat-line{text-indent:0}
 .pmaterial .mlabel{font-weight:700;margin-right:6px}
 .pmat-title{text-align:center;font-weight:900;font-size:15.5px;letter-spacing:2px;margin:14px 0 2px}
 .pmat-author{text-align:center;font-size:13px;color:#6d655a;margin-bottom:10px}
@@ -72,9 +84,9 @@ body{background:#f7f3e9}
 }
 .pq{margin:16px 0;scroll-margin-top:80px}
 .pq.hit{background:#fbf1e4;outline:1px solid #f0d9c4;border-radius:4px}
-.pq-stem{font-size:14px;line-height:1.95;text-align:justify;white-space:pre-line}
+.pq-stem{font-size:16px;line-height:1.95;text-align:justify;white-space:pre-line}
 .pq-stem b{font-weight:900}
-.pq-opt{font-size:13.5px;line-height:1.9;padding-left:2em;text-indent:-2em}
+.pq-opt{font-size:15px;line-height:1.9;padding-left:2em;text-indent:-2em}
 .pq .opt-row{display:block}
 .pq-tag{
   display:inline-block;font-size:11px;color:var(--fox-deep);background:var(--fox-soft);

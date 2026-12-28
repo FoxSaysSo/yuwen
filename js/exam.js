@@ -61,6 +61,28 @@
     })); }catch(e){}
   }
 
+
+  /* 材料逐行渲染：⟪⟫→下划线；材料N标签加粗；出处行居右；注释/诗词特殊排版 */
+  var U1 = '\u27EA', U2 = '\u27EB';
+  function escLine(line, isPoem){
+    var s = esc(line).replace(new RegExp(U1,'g'), '<u>').replace(new RegExp(U2,'g'), '</u>');
+    if(/^\s*[（(](摘编自|选自|节选自|摘自|根据|原载|来源|编自|取材于)/.test(line)) return '<span class="pmat-src">'+s+'</span>';
+    if(/^\s*(\[注\]|【注】|注[：:]|注\s)/.test(line)) return '<span class="pmat-note">'+s+'</span>';
+    if(/^\s*材料[一二三四五][：:]/.test(line)){
+      return '<span class="pmat-label">'+s.replace(/^\s*(材料[一二三四五][：:])/,'<b>$1</b>')+'</span>';
+    }
+    if(isPoem){
+      if(/^\s*[〔\[]?[^，。；：]{1,12}\s*$/.test(line)) return '<span class="pmat-ptitle">'+s+'</span>';
+      return '<span class="pmat-poem">'+s+'</span>';
+    }
+    return '<span class="pmat-line">'+s+'</span>';
+  }
+  function renderMatLines(text, isPoem, label){
+    var lines = String(text==null?'':text).split('\n');
+    var inner = lines.map(function(l){ return escLine(l, isPoem); }).join('<br>');
+    return '<div class="pmaterial'+(isPoem?' pmat-ispoem':'')+'">'+(label?'<span class="mlabel">'+esc(label)+'</span>':'')+inner+'</div>';
+  }
+
   /* ---------- 渲染左：卷面 ---------- */
   var h = '<div class="paper-head"><h1>'+esc(paper.title)+'</h1>'
     + '<div class="ph-sub">'+esc(M.full_name || paper.full_name || paper.title)+'　·　满分 '
@@ -73,8 +95,9 @@
       if(g.lead) h += '<div class="pgroup-lead">'+esc(g.lead)+'</div>';
       if(g.material_title) h += '<div class="pmat-title">'+esc(g.material_title)+'</div>';
       if(g.material_author) h += '<div class="pmat-author">'+esc(g.material_author)+'</div>';
+      var isPoem = /诗|词/.test(g.genre||'');
       (g.materials||[]).forEach(function(m){
-        h += '<div class="pmaterial">'+(m.label?'<span class="mlabel">'+esc(m.label)+'</span>':'')+esc(m.text)+'</div>';
+        h += renderMatLines(m.text, isPoem, m.label);
       });
       if(g.reference_translation) h += '<div class="pmaterial" style="color:#6d655a">【参考译文】'+esc(g.reference_translation)+'</div>';
       (g.questions||[]).forEach(function(q){
