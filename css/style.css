@@ -285,7 +285,7 @@ ul{list-style:none}
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);
   mask-image:linear-gradient(90deg,transparent 0,#000 40%);
 }
-.hero-band::before{background-image:url("assets/embed0.webp")}
+.hero-band::before{background-image:url("../assets/embed0.webp")}
 
 
 
@@ -308,7 +308,7 @@ ul{list-style:none}
   font-size:13px;font-weight:400;letter-spacing:normal;
   font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
   padding-left:26px;line-height:18px;
-  background:url("assets/embed1.webp") left center/20px 20px no-repeat;
+  background:url("../assets/embed1.webp") left center/20px 20px no-repeat;
   color:#b3a68b;pointer-events:none;
 }
 
