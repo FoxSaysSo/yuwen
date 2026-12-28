@@ -1,10 +1,10 @@
 /* hidden 属性优先，避免被 display 规则覆盖 */
 [hidden]{display:none!important}
 /* ===== 仿真做题界面 ===== */
-body{background:#f4efe1}
+body{background:#f7f3e9}
 .exam-top{
   position:sticky;top:0;z-index:50;
-  background:rgba(255,252,246,.96);backdrop-filter:blur(6px);
+  background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:16px;
   padding:10px 22px;
@@ -43,7 +43,7 @@ body{background:#f4efe1}
 }
 /* 左：试卷卷面 */
 .paper-sheet{
-  background:#faf6eb;border:1px solid #e6ddc8;border-radius:6px;
+  background:#fdfbf6;border:1px solid #e8e1d0;border-radius:6px;
   box-shadow:0 2px 10px rgba(51,46,38,.07);
   padding:44px 46px 60px;
   font-family:"Noto Serif SC","Songti SC",SimSun,serif;
@@ -54,7 +54,7 @@ body{background:#f4efe1}
 .paper-head .ph-sub{font-size:13px;color:#6d655a;margin-top:8px;letter-spacing:1px}
 .paper-note{
   font-size:12.5px;color:#6d655a;line-height:1.9;margin:14px 0 26px;
-  border:1px dashed #cfc6b4;padding:10px 14px;background:#f7f2e2;
+  border:1px dashed #d5cdba;padding:10px 14px;background:#faf6ec;
 }
 .psec{margin-top:30px}
 .psec-head{
@@ -78,12 +78,12 @@ body{background:#f4efe1}
 /* 右：答题卡 */
 .sheet-card{
   position:sticky;top:64px;
-  background:#faf6eb;border:1px solid #ddd3bc;border-radius:8px;
+  background:#fdfbf6;border:1px solid #e0d8c4;border-radius:8px;
   box-shadow:0 2px 10px rgba(51,46,38,.08);
   overflow:hidden;
 }
 .sheet-head{
-  background:#f3eddc;border-bottom:1px solid #d9d0bc;
+  background:#f5f0e2;border-bottom:1px solid #d9d0bc;
   padding:12px 18px;display:flex;align-items:center;gap:12px;
   font-family:"Noto Serif SC",serif;
 }
@@ -101,7 +101,7 @@ body{background:#f4efe1}
 .bubble-q .bnum{font-size:12px;color:#6d655a;width:18px;text-align:right;font-variant-numeric:tabular-nums}
 .bubble{
   width:21px;height:21px;border-radius:50%;
-  border:1.5px solid #8a7f6d;background:#fdfaf1;
+  border:1.5px solid #8a7f6d;background:#fefcf7;
   font-size:11px;color:#8a7f6d;font-weight:700;
   display:grid;place-items:center;cursor:pointer;padding:0;
   transition:.1s;user-select:none;
@@ -110,7 +110,7 @@ body{background:#f4efe1}
 .bubble.on{background:#332e26;border-color:#332e26;color:transparent}
 /* 主观题作答框 */
 .ans-box{
-  border:1.5px solid #332e26;border-radius:4px;background:#fdfaf1;
+  border:1.5px solid #332e26;border-radius:4px;background:#fefcf7;
   margin:8px 0 14px;position:relative;
   transition:box-shadow .15s,border-color .15s;
 }
@@ -118,7 +118,7 @@ body{background:#f4efe1}
 .ans-box .ab-label{
   display:flex;align-items:center;gap:8px;
   font-size:12px;font-weight:900;color:var(--ink);
-  padding:6px 10px;border-bottom:1px dashed #d9d0bc;background:#f7f2e3;
+  padding:6px 10px;border-bottom:1px dashed #ddd5c2;background:#faf6ec;
 }
 .ans-box .ab-label .ab-score{font-weight:400;color:#8a7f6d;font-size:11px}
 .ans-box textarea{
@@ -128,13 +128,13 @@ body{background:#f4efe1}
   background-attachment:local;
   font-family:"Noto Serif SC",serif;font-size:14px;line-height:28px;color:#26221c;
   padding:10px 12px;min-height:96px;
-  background-color:#fdfaf1;
+  background-color:#fefcf7;
 }
 .ans-box.zuowen textarea{min-height:320px;line-height:32px;
   background:repeating-linear-gradient(transparent,transparent 31px,#e3e9f3 32px);background-attachment:local}
 .ab-tools{
   display:flex;align-items:center;gap:10px;
-  padding:5px 10px;border-top:1px dashed #d9d0bc;background:#f7f2e3;
+  padding:5px 10px;border-top:1px dashed #ddd5c2;background:#faf6ec;
   font-size:11.5px;color:#8a7f6d;
 }
 .ab-count{margin-left:auto;font-variant-numeric:tabular-nums}
@@ -154,7 +154,7 @@ body{background:#f4efe1}
 /* 报告 */
 .report-wrap{max-width:860px;margin:0 auto;padding:30px 22px 60px}
 .rep-card{
-  background:#faf6eb;border:1px solid #e5ddcd;border-radius:14px;
+  background:#fdfbf6;border:1px solid #e5ddcd;border-radius:14px;
   box-shadow:0 2px 12px rgba(51,46,38,.07);
   padding:28px 32px;margin-bottom:18px;
 }
@@ -206,3 +206,5 @@ details.ref .ref-body{font-size:12.5px;color:var(--ink-2);line-height:1.9;paddin
   margin:0 0 12px;padding:8px 12px;border:1px dashed #d8b98f;border-radius:8px;
   background:#fdf3df;font-size:12.5px;color:#8a6a3a;line-height:1.7;text-align:center;
 }
+
+.ab-count.over{color:#c0392b;font-weight:800}

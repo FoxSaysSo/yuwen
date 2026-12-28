@@ -117,11 +117,13 @@
       sh += '</div>';
     } else {
       var big = q.score >= 40 ? ' zuowen' : '';
+      var cap = q.score >= 40 ? 1000 : Math.max(60, (q.score||4) * 45);  // 按真实答题卡空间估容：简答约45字/分，作文1000字格
       sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'">'
         + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+' 题</span>'
         + '<span class="ab-score">'+esc(q.score)+' 分</span>'
+        + '<span class="ab-cap" data-cap="'+esc(q.key)+'">容量约 '+cap+' 字</span>'
         + '<span class="ab-time" data-time="'+esc(q.key)+'">0:00</span></div>'
-        + '<textarea placeholder="在此区域作答…" data-key="'+esc(q.key)+'"></textarea>'
+        + '<textarea placeholder="在此区域作答…" data-key="'+esc(q.key)+'" maxlength="'+cap+'"></textarea>'
         + '<div class="ab-tools">'
         + '<label class="file-btn">📷 拍照上传手写答案<input type="file" accept="image/*" data-hw="'+esc(q.key)+'"></label>'
         + '<span class="hw-note">AI 识别即将上线，上传仅作留存</span>'
@@ -152,15 +154,31 @@
     var ta = box.querySelector('textarea');
     ta.value = state.ans[key] || '';
     updateCount(key);
+    // 按容量等比给空间：每行约 (宽度/15) 字，行高 28px
+    (function sizeBox(){
+      var cap = capOf(key);
+      var cpl = Math.max(10, Math.floor((ta.clientWidth || 360) / 15));
+      var lines = Math.min(34, Math.max(3, Math.ceil(cap / cpl)));
+      ta.style.height = (lines * 28 + 20) + 'px';
+      ta.style.resize = 'none';
+    })();
     ta.addEventListener('input', function(){
       state.ans[key] = ta.value; updateCount(key); persist();
     });
     box.addEventListener('focusin', function(){ setActive(key); });
     box.addEventListener('click',  function(){ setActive(key); });
   });
+  function capOf(key){
+    var ta = document.querySelector('.ans-box[data-key="'+key+'"] textarea');
+    return ta ? +ta.getAttribute('maxlength') || 0 : 0;
+  }
   function updateCount(key){
     var c = document.querySelector('[data-count="'+key+'"]');
-    if(c) c.textContent = (state.ans[key]||'').replace(/\s/g,'').length + ' 字';
+    if(!c) return;
+    var n = (state.ans[key]||'').replace(/\s/g,'').length;
+    var cap = capOf(key);
+    c.textContent = cap ? (n+' / '+cap+' 字') : (n+' 字');
+    c.classList.toggle('over', cap>0 && n>=cap);
   }
   function setActive(key){
     activeKey = key;
