@@ -5,7 +5,7 @@
 
   var qs = new URLSearchParams(location.search);
   var paperId = qs.get('id') || '';
-  var PAPERS = window.TIKU_PAPERS || [];
+  var PAPERS = window.TIKU_PAPERS || (window.TIKU_PAPER ? [window.TIKU_PAPER] : []);
   var paper = null;
   for(var i=0;i<PAPERS.length;i++){ if(PAPERS[i].id===paperId){ paper=PAPERS[i]; break; } }
   if(!paper){
@@ -137,7 +137,7 @@
         h += '<div class="pq" id="pq-'+esc(String(q.qid))+'" data-qid="'+esc(String(q.qid))+'">';
         if(q.sub_questions && q.sub_questions.length){
           q.sub_questions.forEach(function(sq, si){
-            h += '<div class="pq-stem"><b>'+esc(q.qid)+'.'+(si+1)+'</b>　'+esc(sq.stem||'')+'</div>' + (si===0?renderStemTable(q.table):'');
+            h += '<div class="pq-stem"><b>'+esc(q.qid)+'.('+ (si+1) +')</b>　'+esc(sq.stem||'')+'</div>' + (si===0?renderStemTable(q.table):'');
           });
         } else {
           h += '<div class="pq-stem"><b>'+esc(q.qid)+'.</b>'+esc(q.stem||'')
@@ -178,7 +178,7 @@
       var zuowenTip = q.score >= 40 ? '<div class="zw-tip">作文建议手写后拍照上传以获取机考初评，可一键申请狐门主免费讲评机会</div>' : '';  // 按真实答题卡空间估容：简答约45字/分，作文1000字格
       sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'" data-capacity="'+cap+'">'
         + zuowenTip
-        + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+' 题</span>'
+        + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?' 题（'+(q.subIdx+1)+'）':' 题')+'</span>'
         + '<span class="ab-score">'+esc(q.score)+' 分</span>'
         + '<span class="ab-cap" data-cap="'+esc(q.key)+'">容量约 '+cap+' 字</span>'
         + '<span class="ab-time" data-time="'+esc(q.key)+'">0:00</span></div>'
