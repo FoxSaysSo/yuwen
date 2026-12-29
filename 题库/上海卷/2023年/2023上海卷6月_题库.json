@@ -296,7 +296,7 @@
      "genre": "诗歌",
      "lead": "阅读下面的作品，完成第12—14题。（8分）",
      "material_title": "酬李少府见赠",
-     "material_author": "〔唐〕孟浩然",
+     "material_author": "孟浩然",
      "materials": [
       {
        "label": null,
@@ -358,7 +358,7 @@
      "genre": "文言文",
      "lead": "阅读下文，完成第15—20题。（19分）",
      "material_title": "儒贾传",
-     "material_author": "〔明〕耿定向",
+     "material_author": "耿定向",
      "materials": [
       {
        "label": null,
@@ -386,7 +386,7 @@
       },
       {
        "qid": 16,
-       "type": "choice",
+       "type": "short",
        "stem": "结合文意，为下列句中加点词选择释义正确的一项。（2分）",
        "options": null,
        "sub_questions": [
@@ -460,7 +460,7 @@
      "genre": "文言文",
      "lead": "阅读下文，完成第21—24题。（11分）",
      "material_title": "游京师郭南废园记",
-     "material_author": "〔清〕汪琬",
+     "material_author": "汪琬",
      "materials": [
       {
        "label": null,
