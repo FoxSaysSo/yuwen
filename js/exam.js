@@ -174,8 +174,9 @@
       sh += '</div>';
     } else {
       var big = q.score >= 40 ? ' zuowen' : '';
-      var cap = q.score >= 40 ? 1000 : Math.max(60, (q.score||4) * 45);
-      var zuowenTip = q.score >= 40 ? '<div class="zw-tip">作文建议手写后拍照上传以获取机考初评，可一键申请狐门主免费讲评机会</div>' : '';  // 按真实答题卡空间估容：简答约45字/分，作文1000字格
+      var isEssay = q.score >= 40;
+      var cap = isEssay ? (q.score >= 55 ? 1000 : (q.score >= 45 ? 900 : 800)) : Math.max(60, (q.score||4) * 45);
+      var zuowenTip = isEssay ? '<div class="zw-tip">作文（' + esc(q.score) + ' 分）建议手写后拍照上传以获取机考初评，可一键申请狐门主免费讲评机会</div>' : '';  // 作文字格按分值适配：60分1000格/50分900格/40-45分800格；简答约45字/分
       sh += '<div class="ans-box'+big+'" data-key="'+esc(q.key)+'" data-capacity="'+cap+'">'
         + zuowenTip
         + '<div class="ab-label"><span>第 '+esc(q.qid)+(q.subIdx>=0?' 题（'+(q.subIdx+1)+'）':' 题')+'</span>'
@@ -246,14 +247,37 @@
     document.querySelectorAll('.ans-box').forEach(function(x){ x.classList.toggle('active', x.dataset.key===key); });
     document.querySelectorAll('.pq').forEach(function(x){ x.classList.toggle('hit', String(x.dataset.qid)===String(key).split('-')[0]); });
   }
-  // 手写照片预览（仅本会话）
+  // 手写照片预览（自动压缩：长边1600px + JPEG 0.8，保证清晰前提下减小体积）
+  function compressImg(file, cb){
+    var img = new Image();
+    img.onload = function(){
+      var MAX = 1600;
+      var w = img.naturalWidth, h = img.naturalHeight;
+      var scale = Math.min(1, MAX / Math.max(w, h));
+      var cw = Math.round(w * scale), ch = Math.round(h * scale);
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d');
+      // 修正 EXIF 方向：手机竖拍图片 orientation 由浏览器 image-orientation 处理
+      try{ ctx.imageSmoothingQuality = 'high'; }catch(e){}
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var out = cv.toDataURL('image/jpeg', 0.8);
+      cb(out, Math.round(out.length * 3 / 4 / 1024));
+    };
+    img.src = URL.createObjectURL(file);
+  }
   document.querySelectorAll('input[data-hw]').forEach(function(inp){
     inp.addEventListener('change', function(){
       var f = inp.files && inp.files[0];
       var box = document.getElementById('hw-'+inp.dataset.hw);
       if(!f){ return; }
-      box.querySelector('img').src = URL.createObjectURL(f);
-      box.style.display = 'flex';
+      compressImg(f, function(dataUrl, kb){
+        box.querySelector('img').src = dataUrl;
+        box.style.display = 'flex';
+        box.dataset.compressed = dataUrl;
+        var note = box.querySelector('span');
+        if(note) note.textContent = '已上传手写照片（自动压缩 ' + kb + 'KB）';
+      });
     });
   });
   // 恢复进度
