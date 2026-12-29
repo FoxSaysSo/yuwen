@@ -63,9 +63,9 @@ body{background:#f7f3e9}
 }
 .pgroup-lead{font-weight:700;font-size:15.5px;margin:20px 0 12px}
 .pmaterial{font-size:16px;line-height:2.05;text-align:justify;margin-bottom:16px}
-.pmat-line{display:inline;text-indent:2em}
-.pmaterial > .pmat-line:first-child, .pmaterial > .pmat-src:first-child, .pmaterial > .pmat-label:first-child{display:inline}
-.pmaterial br + .pmat-line{display:inline-block;width:100%;text-indent:2em}
+/* 正文行：所有自然段（含首段）均首行缩进2字符 */
+.pmat-line{display:inline-block;width:100%;text-indent:2em}
+.pmaterial > .pmat-src:first-child, .pmaterial > .pmat-label:first-child{display:inline-block;width:100%}
 .pmat-label{display:inline-block;width:100%}
 .pmat-src{display:inline-block;width:100%;text-align:right;text-indent:0;font-size:14.5px}
 .pmat-note{display:inline-block;width:100%;text-indent:0;font-size:14px;
