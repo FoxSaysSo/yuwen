@@ -27,12 +27,12 @@
           q.sub_questions.forEach(function(sq, si){
             Q.push({key:q.qid+'-'+si, qid:q.qid, subIdx:si, sec:s.section_id, secName:s.section_name,
                     type:'subjective', stem:sq.stem||'', options:null, score:sq.score||q.score,
-                    optional:q.optional, ref:(sq.answer_items||[]).join('；')||(sq.answer||''), analysis:sq.analysis||''});
+                    optional:q.optional, ref:(sq.answer_items||[]).join('；')||(sq.answer||''), analysis:sq.analysis||'', rubric:q.rubric||null});
           });
         } else {
           Q.push({key:String(q.qid), qid:q.qid, subIdx:-1, sec:s.section_id, secName:s.section_name,
                   type:q.options?'choice':'subjective', stem:q.stem||'', options:q.options||null,
-                  score:q.score||0, optional:q.optional, ref:q.answer||'', analysis:q.analysis||''});
+                  score:q.score||0, optional:q.optional, ref:q.answer||'', analysis:q.analysis||'', rubric:q.rubric||null});
         }
       });
     });
@@ -450,6 +450,68 @@
       h2 += '<tr><td>'+esc(q.qid)+(q.subIdx>=0?'.'+(q.subIdx+1):'')+'</td><td>'+fmt(t)+'</td><td>'+ansTxt+'</td><td>'+res+'</td><td>'+ref+'</td></tr>';
     });
     h2 += '</table></div>';
+
+    /* ---------- 主观题自动初评（采分点判定引擎 v1.1：按句判定+剔除纯识别子句防串扰） ---------- */
+    function rubricGrade(rb, ansText){
+      var t = String(ansText||'').trim();
+      var out = {total:0, full:rb.full||0, pairs:[], review:[]};
+      var EMPTY = rb.pairs.map(function(p){return {name:p.name, id:0, an:0, hits:[], ev:[], review:false, empty:true};});
+      if(t.length < 10){ out.pairs = EMPTY; return out; }
+      var sents = t.split(/[。！？；;\n]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+      var META_RE = /比作|比喻|喻为|喻作|如同|好像|仿佛|像/;
+      function inAll(w, s){ return s.indexOf(w) > -1; }
+      /* 判断子句是否为“纯识别子句”：该子句同时含本体与喻体（任一对） */
+      var idClauses = {};   /* 句索引 -> [识别子句文本] */
+      rb.pairs.forEach(function(p){
+        var idSent = null;
+        for(var i = 0; i < sents.length; i++){
+          var s = sents[i];
+          if((p.identify.tenor||[]).some(function(w){return inAll(w,s);})
+            && (p.identify.vehicle||[]).some(function(w){return inAll(w,s);})
+            && META_RE.test(s)){ idSent = i; break; }
+        }
+        var idScore = idSent === null ? 0 : 1;
+        var hits = [], ev = [], anScore = 0, review = false;
+        if(idSent !== null){
+          /* 分析窗口 = 该句中剔除“本体+喻体共现”的纯识别子句后的剩余文本 */
+          var subs = sents[idSent].split(/[，,、]+/).filter(function(c){ return c.trim().length > 0; });
+          var win = subs.filter(function(c){
+            var pureId = (p.identify.tenor||[]).some(function(w){return inAll(w,c);}) && (p.identify.vehicle||[]).some(function(w){return inAll(w,c);});
+            return !pureId;
+          }).join('，');
+          hits = (p.themes||[]).filter(function(w){ return inAll(w, win); });
+          ev = (p.evidence||[]).filter(function(w){ return inAll(w, win); });
+          if(hits.length && ev.length){ anScore = 1; }
+          else if(hits.length && !ev.length){ review = true; }
+        }
+        out.total += idScore + anScore;
+        if(review) out.review.push(p.name + '（意义分析表述与采分点差异较大，待复核）');
+        out.pairs.push({name:p.name, id:idScore, an:anScore, hits:hits, ev:ev, review:review,
+          empty: idScore === 0 && hits.length === 0});
+      });
+      return out;
+    }
+    var graded = Q.filter(function(q){ return q.type==='subjective' && q.rubric && state.ans[q.key]; });
+    if(graded.length){
+      graded.forEach(function(q){
+        var res = rubricGrade(q.rubric, state.ans[q.key]);
+        var rh = '<div class="rep-card"><h2>主观题自动初评 · 第 '+esc(q.qid)+' 题（'+res.total+'/'+res.full+' 分）</h2>';
+        rh += '<div class="rep-hint" style="margin-bottom:10px">判定口径：比喻识别每条 1 分；意义分析每条 1 分（表述与参考类似即可，并结合原文验证）；不确定处标记门主讲评。</div>';
+        rh += '<table class="rep-table"><tr><th>采分对</th><th>比喻识别</th><th>意义分析</th><th>命中内容</th></tr>';
+        res.pairs.forEach(function(p){
+          rh += '<tr><td>'+esc(p.name)+'</td>'
+            + '<td>'+(p.id ? '<span class="rk-ok">✓ '+p.id+'分</span>' : (p.empty ? '— 未涉及' : '<span class="rk-no">✗ 0</span>'))+'</td>'
+            + '<td>'+(p.an ? '<span class="rk-ok">✓ '+p.an+'分</span>' : (p.review ? '<span class="rk-review">⏳ 待复核</span>' : (p.empty ? '—' : '<span class="rk-no">✗ 0</span>')))+'</td>'
+            + '<td class="rk-hits">'+esc((p.hits.concat(p.ev).slice(0,6)).join('、') || '—')+'</td></tr>';
+        });
+        rh += '</table>';
+        if(res.review.length){
+          rh += '<div class="rep-hint rk-warn">⏳ '+res.review.join('；')+'——建议门主讲评</div>';
+        }
+        rh += '<div class="rep-hint">初评仅供参考，如有疑问可给狐门主留言申请门主诊断。</div></div>';
+        h2 += rh;
+      });
+    }
 
     h2 += '<div class="rep-card"><h2>导出与分享</h2>'
       + '<div class="rep-hint" style="margin-bottom:12px">做题记录包含逐题用时与作答内容，可作为学习档案留存；分享战报卡功能即将上线。</div>'
