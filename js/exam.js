@@ -39,12 +39,12 @@
   });
 
   /* ---------- 状态 ---------- */
-  var state = { ans:{}, times:{}, remain:DURATION, submitted:false, started:false };
+  var state = { ans:{}, times:{}, selfGrade:{}, remain:DURATION, submitted:false, started:false };
   var restored = false;
   try{
     var saved = JSON.parse(localStorage.getItem(STORE_KEY)||'null');
     if(saved){
-      state.ans = saved.ans||{}; state.times = saved.times||{};
+      state.ans = saved.ans||{}; state.times = saved.times||{}; state.selfGrade = saved.selfGrade||{};
       state.remain = (typeof saved.remain==='number') ? saved.remain : DURATION;
       if(saved.submitted){ state.submitted = true; window.__showReport = true; }
       if(saved.started){ state.started = true; }
@@ -57,7 +57,7 @@
 
   function persist(){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify({
-      ans:state.ans, times:state.times, remain:state.remain, submitted:state.submitted, started:state.started, savedAt:Date.now()
+      ans:state.ans, times:state.times, selfGrade:state.selfGrade, remain:state.remain, submitted:state.submitted, started:state.started, savedAt:Date.now()
     })); }catch(e){}
   }
 
@@ -491,26 +491,56 @@
       });
       return out;
     }
-    var graded = Q.filter(function(q){ return q.type==='subjective' && q.rubric && state.ans[q.key]; });
-    if(graded.length){
-      graded.forEach(function(q){
-        var res = rubricGrade(q.rubric, state.ans[q.key]);
-        var rh = '<div class="rep-card"><h2>主观题自动初评 · 第 '+esc(q.qid)+' 题（'+res.total+'/'+res.full+' 分）</h2>';
-        rh += '<div class="rep-hint" style="margin-bottom:10px">判定口径：比喻识别每条 1 分；意义分析每条 1 分（表述与参考类似即可，并结合原文验证）；不确定处标记门主讲评。</div>';
-        rh += '<table class="rep-table"><tr><th>采分对</th><th>比喻识别</th><th>意义分析</th><th>命中内容</th></tr>';
-        res.pairs.forEach(function(p){
-          rh += '<tr><td>'+esc(p.name)+'</td>'
-            + '<td>'+(p.id ? '<span class="rk-ok">✓ '+p.id+'分</span>' : (p.empty ? '— 未涉及' : '<span class="rk-no">✗ 0</span>'))+'</td>'
-            + '<td>'+(p.an ? '<span class="rk-ok">✓ '+p.an+'分</span>' : (p.review ? '<span class="rk-review">⏳ 待复核</span>' : (p.empty ? '—' : '<span class="rk-no">✗ 0</span>')))+'</td>'
-            + '<td class="rk-hits">'+esc((p.hits.concat(p.ev).slice(0,6)).join('、') || '—')+'</td></tr>';
-        });
-        rh += '</table>';
-        if(res.review.length){
-          rh += '<div class="rep-hint rk-warn">⏳ '+res.review.join('；')+'——建议门主讲评</div>';
+    /* 所有主观题：机考初评（如已配置采分数据）+ 参考答案 + 判分标准 + 自评收集 */
+    var subj = Q.filter(function(q){ return q.type==='subjective'; });
+    if(subj.length){
+      subj.forEach(function(q){
+        var ans = state.ans[q.key]||'';
+        var rh = '<div class="rep-card"><h2>第 '+esc(q.qid)+' 题（'+(q.score||0)+' 分）· 参考答案与判分标准</h2>';
+        /* 机考初评：仅对已配置 rubric 且有作答的题展示 */
+        if(q.rubric && ans.trim()){
+          var res = rubricGrade(q.rubric, ans);
+          rh += '<div class="rep-hint" style="margin-bottom:10px"><b>机考初评：'+res.total+'/'+res.full+' 分</b>（判定口径：比喻识别每条 1 分；意义分析每条 1 分，表述与参考类似即可并结合原文验证；不确定处标记门主讲评）</div>';
+          rh += '<table class="rep-table"><tr><th>采分对</th><th>比喻识别</th><th>意义分析</th><th>命中内容</th></tr>';
+          res.pairs.forEach(function(p){
+            rh += '<tr><td>'+esc(p.name)+'</td>'
+              + '<td>'+(p.id ? '<span class="rk-ok">✓ '+p.id+'分</span>' : (p.empty ? '— 未涉及' : '<span class="rk-no">✗ 0</span>'))+'</td>'
+              + '<td>'+(p.an ? '<span class="rk-ok">✓ '+p.an+'分</span>' : (p.review ? '<span class="rk-review">⏳ 待复核</span>' : (p.empty ? '—' : '<span class="rk-no">✗ 0</span>')))+'</td>'
+              + '<td class="rk-hits">'+esc((p.hits.concat(p.ev).slice(0,6)).join('、') || '—')+'</td></tr>';
+          });
+          rh += '</table>';
+          if(res.review.length){
+            rh += '<div class="rep-hint rk-warn">⏳ '+res.review.join('；')+'——建议门主讲评</div>';
+          }
         }
-        rh += '<div class="rep-hint">初评仅供参考，如有疑问可给狐门主留言申请门主诊断。</div></div>';
+        /* 参考答案 */
+        if(q.ref){
+          rh += '<div class="rk-sec"><b>参考答案</b><div class="rk-ref">'+esc(q.ref)+'</div></div>';
+        }
+        /* 判分标准 */
+        var std = '';
+        if(q.rubric && q.rubric.mode === 'any'){ std = '答满要点即得满分；意思对即可，有理有据的其他角度可酌情给分。'; }
+        else if(q.rubric){ std = '要点识别与内容分析分别计分；表述与参考类似即可，须结合原文；拿不准的要点标记门主讲评。'; }
+        else { std = '对照参考答案逐点自查：命中要点并分析到位即给分；表述类似即可，不要求逐字一致；拿不准的标记门主讲评。'; }
+        rh += '<div class="rk-sec"><b>参考判分标准</b><div class="rk-ref">'+esc(std)+'</div></div>';
+        /* 自评收集 */
+        var full = q.rubric ? (q.rubric.full||q.score||0) : (q.score||0);
+        var sg = state.selfGrade[q.key] || {};
+        rh += '<div class="rk-sec"><b>对照参考，你的得分</b>';
+        if(full > 10){
+          var sgVal = sg.review ? '' : (typeof sg.score === 'number' ? sg.score : '');
+          rh += '<div class="sg-row"><input type="number" class="sg-num" data-key="'+esc(q.key)+'" data-max="'+full+'" min="0" max="'+full+'" placeholder="0-'+full+'" value="'+sgVal+'"><button type="button" class="sg-btn sg-review'+(sg.review?' sg-on':'')+'" data-key="'+esc(q.key)+'" data-sg="review">⏳ 建议门主讲评</button><span class="sg-cap">（满分 '+full+' 分，填入你的自评分）</span></div>';
+        } else {
+          rh += '<div class="sg-row" data-key="'+esc(q.key)+'">';
+          for(var g0=0; g0<=full; g0++){
+            rh += '<button type="button" class="sg-btn'+(sg.score===g0?' sg-on':'')+'" data-key="'+esc(q.key)+'" data-sg="'+g0+'">'+g0+'</button>';
+          }
+          rh += '<button type="button" class="sg-btn sg-review'+(sg.review?' sg-on':'')+'" data-key="'+esc(q.key)+'" data-sg="review">⏳ 建议门主讲评</button></div>';
+        }
+        rh += '<div class="rep-hint">你的自评会与作答一起记录，用于完善机考判分准确度。</div></div></div>';
         h2 += rh;
       });
+      h2 += '<div class="rep-hint" style="text-align:center">初评与自评仅供参考，如有疑问可给狐门主留言申请门主诊断。</div>';
     }
 
     h2 += '<div class="rep-card"><h2>导出与分享</h2>'
@@ -523,6 +553,26 @@
       + '</div></div>';
     rep.innerHTML = h2;
 
+    /* 自评估分（事件委托） */
+    rep.addEventListener('click', function(e){
+      var num = e.target.closest('.sg-num');
+      if(num){
+        var k2 = num.getAttribute('data-key'), mx = parseInt(num.getAttribute('data-max'),10)||0;
+        var v = parseInt(num.value, 10);
+        if(!isNaN(v) && v >= 0 && v <= mx){ state.selfGrade[k2] = { score:v }; persist(); }
+        return;
+      }
+      var b = e.target.closest('.sg-btn');
+      if(!b) return;
+      var key = b.getAttribute('data-key'), val = b.getAttribute('data-sg');
+      if(val === 'review'){ state.selfGrade[key] = { review:true }; }
+      else { state.selfGrade[key] = { score: parseInt(val,10) }; }
+      persist();
+      var row = b.closest('.sg-row');
+      row.querySelectorAll('.sg-btn').forEach(function(x){ x.classList.remove('sg-on'); });
+      b.classList.add('sg-on');
+    });
+
     $('#btnExport').addEventListener('click', function(){
       var times = {};
       Object.keys(state.times).forEach(function(k){ times[k] = Math.round(state.times[k]); });
@@ -530,7 +580,7 @@
         paper_id: paperId, paper_title: paper.title, submitted_at: new Date().toISOString(),
         used_seconds: Math.round(used), remain_seconds: Math.round(state.remain),
         objective_score: choiceGot, objective_full: choiceFull,
-        answers: state.ans, times_seconds: times
+        answers: state.ans, times_seconds: times, self_grade: state.selfGrade
       };
       var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
       var a = document.createElement('a');

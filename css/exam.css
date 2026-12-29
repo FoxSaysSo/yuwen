@@ -261,3 +261,15 @@ details.ref .ref-body{font-size:12.5px;color:var(--ink-2);line-height:1.9;paddin
 .rk-review{color:#9a6b00;font-weight:700}
 .rk-hits{font-size:14px;color:#555}
 .rk-warn{background:#fff7e0;border-left:3px solid #d8a017;padding:8px 10px;margin-top:10px;color:#6b4d00}
+
+/* 参考答案与自评 */
+.rk-sec{margin-top:12px}
+.rk-sec b{display:block;font-size:15px;margin-bottom:6px;color:#333}
+.rk-ref{background:#f7f8fa;border-left:3px solid #c9cdd4;padding:8px 10px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#444}
+.sg-row{display:flex;flex-wrap:wrap;gap:6px}
+.sg-btn{border:1px solid #c9cdd4;background:#fff;border-radius:6px;padding:4px 12px;font-size:14px;cursor:pointer;color:#444}
+.sg-btn.sg-on{background:#1a4d8f;border-color:#1a4d8f;color:#fff;font-weight:700}
+.sg-btn.sg-review{border-style:dashed;color:#9a6b00}
+.sg-btn.sg-review.sg-on{background:#9a6b00;border-color:#9a6b00;color:#fff}
+.sg-num{border:1px solid #c9cdd4;border-radius:6px;padding:5px 10px;font-size:14px;width:80px}
+.sg-cap{font-size:13px;color:#888;align-self:center}
