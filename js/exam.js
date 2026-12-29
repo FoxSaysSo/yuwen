@@ -7,7 +7,7 @@
   var paperId = qs.get('id') || '';
   var PAPERS = window.TIKU_PAPERS || (window.TIKU_PAPER ? [window.TIKU_PAPER] : []);
   var paper = null;
-  for(var i=0;i<PAPERS.length;i++){ if(PAPERS[i].id===paperId){ paper=PAPERS[i]; break; } }
+  for(var i=0;i<PAPERS.length;i++){ if(PAPERS[i].paper_id===paperId||PAPERS[i].id===paperId){ paper=PAPERS[i]; break; } }
   if(!paper){
     document.body.innerHTML = '<div style="max-width:600px;margin:80px auto;text-align:center;font-family:sans-serif">'
       + '<h2 style="color:#332e26">未找到这套试卷</h2><p style="color:#8a7f6d">请从<a href="tiku.html" style="color:#d8703c">题库页</a>选择试卷进入。</p></div>';
