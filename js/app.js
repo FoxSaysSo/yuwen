@@ -64,7 +64,55 @@
   /* ---------- 左侧动态循环滚动 ---------- */
   var list = document.getElementById("feedList");
   if (list) {
-    list.innerHTML += list.innerHTML; // 复制一份实现无缝循环
+    /* 模拟学友昵称池：中文/字母/数字/符号混合，长短不一 */
+    var NAME_POOL = [
+      "清欢", "子衿", "阿狐", "望舒", "知远",
+      "晚风轻拾", "雾岛听风", "半盏清茶", "南山拾秋", "柠檬不酸",
+      "云边小卖部", "纸飞机航线", "爱吃鱼的狐", "江南烟雨客", "熬夜冠军",
+      "FoxyReader", "MoonRiver", "StudyingFox", "NightOwl", "RainCheck",
+      "Ahu2026", "NJ0618", "sugar_95", "Koala_88", "W2028冲鸭",
+      "阿泽_zz", "小满_2027", "喵呜_Miao", "V哥不改名", "栗子酱",
+      "夜航星✨", "*QingFeng*", "🐟咸鱼翻身", "打工人·小北", "无笔画-灵犀",
+      "一只在书页里迷路的狐狸", "每天都在背《逍遥游》的同学", "北纬三十九度半的月亮"
+    ];
+    var FEED_ACTS = [
+      function(t){ return "完成了《" + t + "》"; },
+      function(t){ return "完成了《" + t + "》"; },
+      function(t){ return "累计完成 " + (3+Math.floor(Math.random()*20)) + " 套，进入前 " + (50+Math.floor(Math.random()*450)); },
+      function(t){ return "累计完成 " + (3+Math.floor(Math.random()*20)) + " 套，排名上升 " + (10+Math.floor(Math.random()*80)) + " 位"; },
+      function(t){ return "获得福利：作文精批 " + (1+Math.floor(Math.random()*2)) + " 次"; },
+      function(t){ return "获得福利：模考诊断 " + (1+Math.floor(Math.random()*2)) + " 次"; },
+      function(t){ return "获得福利：公开课旁听券 " + (1+Math.floor(Math.random()*2)) + " 张"; },
+      function(t){ return "连续打卡 " + (7+Math.floor(Math.random()*30)) + " 天"; }
+    ];
+    var FEED_PAPERS = ["2026 · 新课标Ⅰ卷", "2026 · 新课标Ⅱ卷", "2025 · 新课标Ⅰ卷", "2025 · 北京卷",
+      "2024 · 北京卷", "2024 · 上海卷", "2024 · 天津卷", "2023 · 全国甲卷", "2023 · 北京卷",
+      "2023 · 上海春考", "2022 · 浙江卷", "2022 · 新高考Ⅰ卷"];
+    /* 隐私脱敏：默认只露出前2个字符和后2个字符；短昵称各露1个 */
+    function maskName(n) {
+      var len = n.length;
+      if (len <= 3) return n.charAt(0) + "****";
+      if (len === 4) return n.slice(0,1) + "****" + n.slice(3);
+      return n.slice(0,2) + "****" + n.slice(-2);
+    }
+    /* 随机抽 12 条，不重复 */
+    var pool = NAME_POOL.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    var picks = pool.slice(0, 12);
+    var html = "";
+    picks.forEach(function(name) {
+      var act;
+      if (name.indexOf("完成") > -1 || Math.random() < 0.5) {
+        act = FEED_ACTS[Math.floor(Math.random()*2)](FEED_PAPERS[Math.floor(Math.random()*FEED_PAPERS.length)]);
+      } else {
+        act = FEED_ACTS[2 + Math.floor(Math.random()*(FEED_ACTS.length-2))](name);
+      }
+      html += "<li><b>" + maskName(name) + "</b> " + act + "</li>";
+    });
+    list.innerHTML = html + html; // 复制一份实现无缝循环
     list.classList.add("animate");
   }
 
