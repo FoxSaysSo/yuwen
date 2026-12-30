@@ -243,10 +243,12 @@ ul{list-style:none}
 .car-dot.on{width:24px;background:var(--fox)}
 #carHuodong .car-dot.on{background:var(--fox)}
 /* 蓝版banner文字用深蓝 */
-#carFuli .slide h3{color:var(--ink)}
-#carFuli .slide .wcard-tag{color:var(--fox-ink);background:rgba(255,255,255,.55)}
+#carFuli .slide h3{color:var(--ink);font-size:30px}
+#carFuli .slide .wcard-tag{color:#5d2b0e;background:#fff;border:1px solid rgba(184,84,35,.4)}
 #carFuli .slide p{color:#4c6377}
-#carFuli .slide .slide-more{color:var(--fox-ink)}
+#carFuli .slide .slide-more{color:var(--fox-ink);font-size:12px}
+/* 报告示意图：弱化对比度 */
+#carFuli .slide-art{filter:contrast(.85) saturate(.85);opacity:.9;box-shadow:0 10px 22px rgba(51,46,38,.09)}
 
 /* 4 门主文章入口 */
 .article-entry{
