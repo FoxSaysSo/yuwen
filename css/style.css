@@ -247,8 +247,8 @@ ul{list-style:none}
 #carFuli .slide .wcard-tag{color:#5d2b0e;background:#fff;border:1px solid rgba(184,84,35,.4)}
 #carFuli .slide p{color:#4c6377}
 #carFuli .slide .slide-more{color:var(--fox-ink);font-size:12px}
-/* 报告示意图：弱化对比度 */
-#carFuli .slide-art{filter:contrast(.85) saturate(.85);opacity:.9;box-shadow:0 10px 22px rgba(51,46,38,.09)}
+/* 报告示意图：仅减轻投影，图像本身保持原样 */
+#carFuli .slide-art{box-shadow:0 8px 18px rgba(51,46,38,.1)}
 
 /* 4 门主文章入口 */
 .article-entry{
