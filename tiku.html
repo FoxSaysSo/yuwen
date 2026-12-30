@@ -124,12 +124,37 @@ var imgTag = function(s){ // 把文本中的图片路径转成 <img>
   return esc(s).replace(/((?:题库\/)[^"\s（）()，。]*\.png)/g,'<img class="qimg" src="$1" alt="配图">');
 };
 
-$('count').textContent = '共 ' + P.length + ' 套 · ' + P.reduce(function(a,p){return a+p.nq},0) + ' 题';
-
 // 筛选项（卷别按统一写法归类，省份来自索引）
 var IDX = {}; (window.TIKU_INDEX||[]).forEach(function(x){ IDX[x.id]=x });
+// 字段归一化：数据重建后 papers 用 paper_id + meta.*，页面渲染用扁平字段，这里统一补齐
+var countQ = function(p){
+  return (p.sections||[]).reduce(function(a,s){
+    var qs = s.questions||[];
+    (s.groups||[]).forEach(function(g){ qs = qs.concat(g.questions||[]) });
+    return a + qs.length;
+  },0);
+};
+P.forEach(function(p){
+  var m = p.meta||{};
+  if(p.id==null) p.id = p.paper_id;
+  if(p.nq==null){ var ix = IDX[p.paper_id||p.id]; p.nq = (ix && ix.nq) || countQ(p) || 0; }
+  if(p.duration==null) p.duration = m.duration_min||150;
+  if(p.total_score==null) p.total_score = m.total_score||150;
+  if(p.label==null) p.label = m.paper_label||'';
+  if(p.full_name==null) p.full_name = m.full_name||p.title||'';
+  if(p.year==null) p.year = m.year||'';
+  if(p.entry_mode==null) p.entry_mode = m.entry_mode||'整卷模考';
+});
+
+$('count').textContent = '共 ' + P.length + ' 套 · ' + P.reduce(function(a,p){return a+p.nq},0) + ' 题';
+
 var norm = function(l){return String(l||'').replace(/II/g,'Ⅱ').replace(/I(?!I|V)/g,'Ⅰ')};
-var provOf = function(p){ return (IDX[p.id]||{}).provinces || [] };
+var provOf = function(p){
+  if(p._provs) return p._provs;
+  var v = (IDX[p.id]||{}).provinces;
+  p._provs = (v && v.length) ? v : ((p.meta&&p.meta.applies_to) || p.applies_to || [(p.meta&&p.meta.province)||'']);
+  return p._provs;
+};
 var labels = [], years = [], provs = [];
 P.forEach(function(p){
   var l = norm(p.label);
