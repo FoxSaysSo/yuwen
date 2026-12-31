@@ -19,14 +19,13 @@
 }
 .mz-photo{
   flex-shrink:0;width:212px;height:212px;border-radius:20px;
-  border:1.5px dashed var(--line);background:var(--bg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  border:1px solid var(--line);background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
 }
-.mz-photo .ph-mark{
-  width:64px;height:64px;border-radius:16px;opacity:.9;
-  background:url("assets/logo.webp") center/contain no-repeat;filter:grayscale(60%);opacity:.35;
+.mz-photo .ph-logo{
+  width:156px;height:156px;border-radius:18px;object-fit:cover;
+  box-shadow:0 6px 18px rgba(51,46,38,.12);
 }
-.mz-photo .ph-txt{font-size:12px;color:var(--ink-3);letter-spacing:2px;text-align:center;line-height:1.8}
 .mz-id{flex:1;min-width:0}
 .mz-eyebrow{
   display:inline-flex;align-items:center;gap:8px;
@@ -131,8 +130,7 @@
   <!-- 英雄卡：左侧预留 LOGO/照片位 -->
   <section class="mz-hero">
     <div class="mz-photo">
-      <div class="ph-mark"></div>
-      <div class="ph-txt">LOGO / 照片位<br>正式公开后替换</div>
+      <img class="ph-logo" src="assets/logo.webp" alt="狐门语文">
     </div>
     <div class="mz-id">
       <span class="mz-eyebrow">门主 · 全平台 @狐言不乱语</span>
@@ -140,17 +138,16 @@
       <div class="mz-role">狐门语文 主理人 ｜ 语文读写 · GRE · 留学文书</div>
       <div class="mz-pills">
         <span>师大二附 · 文实班</span>
-        <span>清华社科实验班</span>
+        <span>清华·社科实验班</span>
         <span>UCL 管理硕</span>
         <span>前教育大厂战略分析师</span>
       </div>
       <div class="mz-quote">非典型懒学霸，教你用邪修不痛苦地学好语文</div>
-      <p class="mz-brief"><b>记叙文议论文满分记录</b>，10 余年一线教学经验，学生来自<b>首都头部中学</b>与<b>世界 TOP 名校</b>。</p>
+      <p class="mz-brief"><b>记叙文议论文满分记录</b>，10 余年一线教学经验，大量学生来自<b>首都头部中学</b>、<b>985/211 学府</b>与<b>世界 TOP 名校</b>。</p>
       <div class="mz-stats">
         <div class="stat"><b>10+</b><span>年一线教学</span></div>
         <div class="stat"><b>10000+</b><span>累计学生</span></div>
-        <div class="stat"><b>340</b><span>GRE VQ</span></div>
-        <div class="stat"><b>2</b><span>文体满分记录</span></div>
+        <div class="stat"><b>340</b><span>GRE VQ 满分</span></div>
       </div>
     </div>
   </section>
@@ -161,19 +158,10 @@
       <h2>读写素质提升</h2>
       <span class="mz-sec-tag">语文 · 主理方向</span>
     </div>
-    <p>毕业于<b>北师大二附中文科实验班、清华大学社科实验班</b>。专注于实打实提升学生的长线读写综合素质，落实于<b>各阶段考试、求职、自由写作</b>的过程与结果中。</p>
+    <p>毕业于<b>北师大二附中文科实验班、清华大学社科实验班</b>。</p>
+    <p>专注于实打实提升学生的长线读写综合素质，落实于<b>各阶段考试、求职、自由写作</b>的过程与结果中。</p>
     <p>讲课方式新颖、有针对性，让学生在轻松自由的思考中，短时间内不知不觉获得明显提升。大部分学生因此发展出与阅读、写作相关的<strong>浓烈爱好</strong>，并与老师成为长期好友。</p>
     <p>尤其擅长<strong>记叙文与议论文的迅速提高</strong>——让学生意识到，原来这才是写作。</p>
-  </section>
-
-  <!-- 02 GRE -->
-  <section class="mz-sec">
-    <div class="mz-sec-head">
-      <h2>GRE 填空 · 阅读</h2>
-      <span class="mz-sec-tag">GRE · VQ340 名师</span>
-    </div>
-    <p><b>GRE VQ340</b>，10+ 年教龄，学生过万。开设 <b>SVIP 一对一、小班、大班</b>；独家填空<strong>「CLOT 索引四步法」</strong>、阅读<strong>「4+4 双维速读速选体系」</strong>，适合各水平考生短期、轻松出分。</p>
-    <p>上课风格<b>直白高效、通俗易懂</b>。</p>
   </section>
 
   <!-- 03 文书与面试 -->
