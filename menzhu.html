@@ -69,9 +69,23 @@
 .mz-note{font-size:12px;color:var(--ink-3);text-align:center;letter-spacing:1px;margin-top:2px}
 .menu-link.active{background:var(--fox-soft);color:var(--fox-ink)}
 
+/* 联系门主卡 */
+.mz-contact{
+  background:var(--grad-blue);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:28px 34px;
+  display:flex;align-items:center;gap:20px;
+}
+.mz-contact h3{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--fox-ink);margin-bottom:6px}
+.mz-contact .mz-cp{font-size:13.5px;color:var(--ink-2)}
+.mz-contact-id{margin-left:auto;text-align:right;flex-shrink:0}
+.mz-contact-id b{display:block;font-size:12.5px;font-weight:800;letter-spacing:2px;color:var(--fox-deep);margin-bottom:2px}
+.mz-contact-id span{font-size:20px;font-weight:900;color:var(--fox-ink);letter-spacing:1px}
+
 @media (max-width:760px){
   .mz-wrap{padding:22px 16px 50px}
   .mz-hero{flex-direction:column;align-items:center;padding:26px 22px;text-align:left}
+  .mz-contact{flex-direction:column;align-items:flex-start;padding:22px}
+  .mz-contact-id{margin-left:0;text-align:left}
   .mz-photo{width:180px;height:180px}
   .mz-id h1{font-size:26px}
   .mz-stats .stat{padding:0 14px 0 0}
@@ -113,9 +127,8 @@
       </div>
       <a class="menu-link" href="huodong.html">门主活动</a>
       <a class="menu-link" href="wenzhang.html">门主文章</a>
-      <a class="menu-link active" href="menzhu.html">门主介绍</a>
       <a class="menu-link" href="fuli.html">入门福利</a>
-      <a class="menu-link" href="#">联系门主</a>
+      <a class="menu-link active" href="menzhu.html">门主介绍</a>
     </nav>
     <div class="top-actions">
       <button class="login-btn" id="loginBtn">登录 / 注册</button>
@@ -174,7 +187,18 @@
     <p>坚持<b>手搓</b>，结合学生自己的语言习惯与风格，以高概率的<strong>「初稿即终稿」</strong>获得可观推荐与回头客，拯救了许多被不靠谱中介坑了或时间紧迫的申请者。</p>
   </section>
 
-  <div class="mz-note">—— 教学方向以语文读写为主理，GRE 与文书服务详情可联系门主咨询 ——</div>
+  <!-- 联系门主 -->
+  <section class="mz-contact">
+    <div>
+      <h3>联系门主</h3>
+      <p class="mz-cp">课程咨询 · 活动报名 · 精批名额申请，全平台留言即可</p>
+    </div>
+    <div class="mz-contact-id">
+      <b>全平台同名</b>
+      <span>@狐言不乱语</span>
+    </div>
+  </section>
+<!-- 各平台具体入口与微信：正式公开前由门主补充到此处 -->
 
 </div>
 
