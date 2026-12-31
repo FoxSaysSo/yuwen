@@ -12,14 +12,33 @@
 <header class="topbar"><div class="topbar-inner">
   <a class="brand" href="index.html"><img class="brand-logo" src="assets/logo.webp" alt=""><span class="brand-name">狐门语文真题库</span></a>
   <nav class="menu" id="menu">
-    <div class="menu-item has-drop"><a href="#" class="menu-link">题库</a>
-      <div class="dropdown"><a href="#">按年份 <span class="dd-note">倒序 · 可搜索</span></a><a href="#">按省份 <span class="dd-note">可搜索</span></a></div></div>
-    <a class="menu-link" href="huodong.html">门主活动</a>
-    <a class="menu-link" href="wenzhang.html">门主文章</a>
-    <a class="menu-link" href="fuli.html">入门福利</a>
-    <a class="menu-link" href="menzhu.html">门主介绍</a>
-  </nav>
-  <div class="search" id="search"><input type="text" id="searchInput" placeholder="搜索年份 / 省份" autocomplete="off"><span class="search-icon"></span><div class="search-panel" id="searchPanel"></div></div>
+      <div class="menu-item has-drop">
+        <a href="tiku.html" class="menu-link">题库</a>
+        <div class="dropdown dd-cols">
+          <div class="dd-col">
+            <div class="dd-head">按年份</div>
+            <a href="tiku.html?year=2026">2026年</a>
+            <a href="tiku.html?year=2025">2025年</a>
+            <a href="tiku.html?year=2024">2024年</a>
+            <a href="tiku.html?year=2023">2023年</a>
+            <a href="tiku.html?year=2022">2022年</a>
+          </div>
+          <div class="dd-col">
+            <div class="dd-head">按省份</div>
+            <a href="tiku.html?province=北京">北京</a>
+            <a href="tiku.html?province=天津">天津</a>
+            <a href="tiku.html?province=上海">上海</a>
+            <a href="tiku.html?province=浙江">浙江</a>
+            <a href="tiku.html">全部试卷 →</a>
+          </div>
+        </div>
+      </div>
+      <a class="menu-link active" href="huodong.html">门主活动</a>
+      <a class="menu-link" href="wenzhang.html">门主文章</a>
+      <a class="menu-link" href="fuli.html">入门福利</a>
+      <a class="menu-link" href="menzhu.html">门主介绍</a>
+    </nav>
+  <div class="search" id="search"><input type="text" id="searchInput" placeholder="搜索年份 / 省份，如 2026、北京" autocomplete="off"><span class="search-icon"></span><div class="search-panel" id="searchPanel"></div></div>
   <div class="top-actions"><button class="login-btn" id="loginBtn">登录 / 注册</button><button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button></div>
 </div></header>
 <main class="subpage"><div class="subpage-head"><h1>门主活动</h1><p>直播 · 公开课 · 诊断 · 讲评，全部排期都在这里。</p></div><div class="item-list">
