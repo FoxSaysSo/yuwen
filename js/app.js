@@ -38,6 +38,7 @@
     selIdx = -1;
   }
 
+  if (input && panel) {
   input.addEventListener("input", function () { render(match(input.value)); });
   input.addEventListener("focus", function () { if (input.value) render(match(input.value)); });
   input.addEventListener("keydown", function (e) {
@@ -60,7 +61,7 @@
   document.addEventListener("click", function (e) {
     if (!e.target.closest("#search")) panel.classList.remove("open");
   });
-
+  }
   /* ---------- 左侧动态循环滚动 ---------- */
   var list = document.getElementById("feedList");
   if (list) {
