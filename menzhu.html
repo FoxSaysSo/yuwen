@@ -61,7 +61,7 @@
 .mz-sec-head h2{font-size:21px;font-weight:900;letter-spacing:2px;position:relative;padding-left:14px}
 .mz-sec-head h2::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:5px;border-radius:3px;background:var(--fox)}
 .mz-sec:nth-child(odd) .mz-sec-head h2::before{background:var(--fox-mute)}
-.mz-sec-tag{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--blue-deep);background:var(--blue-soft);border-radius:999px;padding:3px 12px}
+.mz-sec-tag{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--fox-deep);background:var(--fox-soft);border-radius:999px;padding:3px 12px}
 .mz-sec p{font-size:14.5px;color:var(--ink-2);line-height:1.85;margin-top:10px;text-align:justify}
 .mz-sec p b{color:var(--ink);font-weight:800}
 .mz-sec p strong{color:var(--fox-ink);font-weight:800}
@@ -71,7 +71,7 @@
 
 /* 联系门主卡 */
 .mz-contact{
-  background:var(--grad-blue);border:1px solid var(--line);border-radius:20px;
+  background:var(--grad-orange);border:1px solid var(--line);border-radius:20px;
   box-shadow:var(--shadow);padding:28px 34px;
   display:flex;align-items:center;gap:20px;
 }
@@ -130,6 +130,12 @@
       <a class="menu-link" href="fuli.html">入门福利</a>
       <a class="menu-link active" href="menzhu.html">门主介绍</a>
     </nav>
+    <div class="search" id="search">
+      <input type="text" id="searchInput" placeholder="搜索年份 / 省份，如 2026、北京" autocomplete="off">
+      <span class="search-icon" aria-hidden="true"></span>
+      <div class="search-panel" id="searchPanel"></div>
+    </div>
+
     <div class="top-actions">
       <button class="login-btn" id="loginBtn">登录 / 注册</button>
       <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
@@ -203,11 +209,27 @@
 
 </div>
 
+<!-- 登录浮层（占位） -->
+<div class="modal-mask" id="loginModal" hidden>
+  <div class="modal">
+    <button class="modal-close" id="loginClose">×</button>
+    <h3>登录 / 注册</h3>
+    <p class="modal-note">账号体系将与后台同步上线，届时支持做题记录云端存档与跨设备续做。</p>
+    <label>手机号 / 邮箱<input type="text" placeholder="仅作界面演示"></label>
+    <label>密码<input type="password" placeholder="••••••••"></label>
+    <button class="btn-solid">进入题库（演示）</button>
+  </div>
+</div>
+
+<!-- 复制成功提示 -->
+<div class="toast" id="toast">链接已复制，去粘贴吧</div>
+
 <footer class="site-foot">
   <span>狐门语文真题库 · 狐言不乱语</span>
   <span>© 2026 狐言不乱语 · 数据仅供学习交流</span>
 </footer>
 
+<script src="js/tiku-index.js?v=2"></script>
 <script src="js/app.js?v=4"></script>
 </body>
 </html>
